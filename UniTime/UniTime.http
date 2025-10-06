@@ -1,0 +1,6 @@
+@UniTime_HostAddress = http://localhost:5150
+
+GET {{UniTime_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
