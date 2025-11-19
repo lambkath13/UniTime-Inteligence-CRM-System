@@ -1,0 +1,57 @@
+.container {
+  background: #fff;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  margin-top: 20px;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #4f46e5;
+  margin-bottom: 24px;
+}
+
+.chartsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 24px;
+}
+
+.card {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px 20px;
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  background: #eef2ff;
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+}
+
+.chartTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #4338ca;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+/* Адаптив */
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+  }
+
+  .chartTitle {
+    font-size: 14px;
+  }
+
+  .chartsGrid {
+    grid-template-columns: 1fr;
+  }
+}

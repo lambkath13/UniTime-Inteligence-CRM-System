@@ -1,6 +1,12 @@
-namespace UniTimeCRM.Core.Interfaces;
+using UniTime.Models;
 
-public interface ISheduleService
+namespace UniTimeCRM.Core.Interfaces
 {
-    
+    public interface IScheduleService
+    {
+        Task<IEnumerable<Schedule>> GetScheduleByGroupAsync(int groupId);
+        Task<IEnumerable<Schedule>> GetScheduleByInstructorAsync(int instructorId);
+        Task AddScheduleAsync(Schedule schedule);
+        Task DeleteScheduleAsync(int id);
+    }
 }

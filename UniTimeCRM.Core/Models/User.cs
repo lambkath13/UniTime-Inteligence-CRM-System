@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using UniTimeCRM.Core.Models;
 
 namespace UniTime.Models
 {
@@ -23,6 +24,10 @@ namespace UniTime.Models
         public ICollection<UserCourse>? UserCourses { get; set; }     
         public ICollection<Grade>? Grades { get; set; }               
         public ICollection<Notification>? Notifications { get; set; } 
+        // One-to-One relations
+        public Student? StudentProfile { get; set; }
+        public Instructor? InstructorProfile { get; set; }
+        public Admin? AdminProfile { get; set; }
     }
 
 

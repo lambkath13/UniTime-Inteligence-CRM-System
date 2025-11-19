@@ -1,0 +1,19 @@
+.form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.form label {
+  font-weight: 500;
+}
+
+.btn {
+  background: #4636e3;
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-left: 10px;
+}

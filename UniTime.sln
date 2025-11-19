@@ -2,6 +2,10 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UniTime", "UniTime\UniTime.csproj", "{4156F374-179B-4F01-8C33-16C2970C300B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UniTimeCRM.Core", "UniTimeCRM.Core\UniTimeCRM.Core.csproj", "{BC7E4DAD-F529-464E-9A68-BB7B29561AFA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UniTimeCRM.Infrastructure", "UniTimeCRM.Infrastructure\UniTimeCRM.Infrastructure.csproj", "{5A39C78D-CBE1-4B1F-8AED-8CDBDE86C3DA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -12,5 +16,13 @@ Global
 		{4156F374-179B-4F01-8C33-16C2970C300B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4156F374-179B-4F01-8C33-16C2970C300B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4156F374-179B-4F01-8C33-16C2970C300B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BC7E4DAD-F529-464E-9A68-BB7B29561AFA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BC7E4DAD-F529-464E-9A68-BB7B29561AFA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BC7E4DAD-F529-464E-9A68-BB7B29561AFA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BC7E4DAD-F529-464E-9A68-BB7B29561AFA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5A39C78D-CBE1-4B1F-8AED-8CDBDE86C3DA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5A39C78D-CBE1-4B1F-8AED-8CDBDE86C3DA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5A39C78D-CBE1-4B1F-8AED-8CDBDE86C3DA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5A39C78D-CBE1-4B1F-8AED-8CDBDE86C3DA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

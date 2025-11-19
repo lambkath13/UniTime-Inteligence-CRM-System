@@ -1,6 +1,13 @@
-namespace UniTimeCRM.Core.Interfaces;
+using UniTimeCRM.Core.Models;
 
-public interface IInstructorService
+namespace UniTimeCRM.Core.Interfaces
 {
-    
+    public interface IInstructorService
+    {
+        Task<Instructor?> GetByIdAsync(int id);
+        Task<IEnumerable<Instructor>> GetAllAsync();
+        Task AddAsync(Instructor instructor);
+        Task UpdateAsync(Instructor instructor);
+        Task DeleteAsync(int id);
+    }
 }

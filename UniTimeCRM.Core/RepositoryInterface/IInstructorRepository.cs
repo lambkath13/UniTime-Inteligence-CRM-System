@@ -1,10 +1,9 @@
 using UniTimeCRM.Core.Models;
-using UniTimeCRM.Core.ServiceInterface;
 
-namespace UniTimeCRM.Infrastructure.Interfaces
+namespace UniTimeCRM.Core.RepositoryInterface
 {
     public interface IInstructorRepository : IRepository<Instructor>
     {
-        Task<IEnumerable<Instructor>> GetInstructorsWithCoursesAsync();
+        Task<Instructor?> GetInstructorWithCoursesAsync(int id);
     }
 }

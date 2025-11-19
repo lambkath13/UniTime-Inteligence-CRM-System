@@ -1,6 +1,10 @@
-namespace UniTimeCRM.Core.RepositoryInterface;
+using UniTime.Models;
+using UniTimeCRM.Core.Models;
 
-public interface IDisciplineRepository
+namespace UniTimeCRM.Core.RepositoryInterface
 {
-    
+    public interface IDisciplineRepository : IRepository<Discipline>
+    {
+        Task<Discipline?> GetWithCoursesAsync(int id);
+    }
 }

@@ -22,7 +22,7 @@ namespace UniTimeCRM.Infrastructure.Data
         public DbSet<Notification> Notifications => Set<Notification>();
         public DbSet<UserCourse> UserCourses => Set<UserCourse>();
 
-        // --- Extended Entities ---
+        public DbSet<Faq> Faqs => Set<Faq>();
         public DbSet<Faculty> Faculties => Set<Faculty>();
         public DbSet<Department> Departments => Set<Department>();
         public DbSet<Discipline> Disciplines => Set<Discipline>();
@@ -126,6 +126,8 @@ namespace UniTimeCRM.Infrastructure.Data
                 .WithMany()
                 .HasForeignKey(r => r.RoomId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+
         }
     }
 }

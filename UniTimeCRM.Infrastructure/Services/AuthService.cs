@@ -8,6 +8,7 @@ using UniTime.Models;
 using UniTimeCRM.Core.Interfaces;
 using UniTimeCRM.Core.Models;
 using UniTimeCRM.Core.RepositoryInterface;
+using UniTimeCRM.Infrastructure.Data;
 
 namespace UniTimeCRM.Infrastructure.Services
 {
@@ -15,37 +16,80 @@ namespace UniTimeCRM.Infrastructure.Services
     {
         private readonly IUserRepository _userRepository;
         private readonly IConfiguration _configuration;
+        private readonly AppDbContext _db;
 
-        public AuthService(IUserRepository userRepository, IConfiguration configuration)
+        public AuthService(IUserRepository userRepository, IConfiguration configuration, AppDbContext db)
         {
             _userRepository = userRepository;
             _configuration = configuration;
+            _db = db;
         }
 
-        /// <summary>
-        /// Регистрация нового пользователя через DTO
-        /// </summary>
-        public async Task<User> RegisterAsync(RegisterDto dto)
+public async Task<User> RegisterAsync(RegisterDto dto)
+{
+    var existing = await _userRepository.GetByEmailAsync(dto.Email);
+    if (existing != null)
+        throw new InvalidOperationException("User already exists.");
+
+    var hashed = BCrypt.Net.BCrypt.HashPassword(dto.Password);
+
+    var user = new User
+    {
+        FullName     = dto.FullName,
+        Email        = dto.Email,
+        PasswordHash = hashed,
+        Role         = Enum.Parse<UserRole>(dto.Role, true)
+    };
+
+    await _userRepository.AddAsync(user);
+    await _userRepository.SaveChangesAsync(); 
+
+    switch (user.Role)
+    {
+        case UserRole.Admin:
         {
-            var existing = await _userRepository.GetByEmailAsync(dto.Email);
-            if (existing != null)
-                throw new InvalidOperationException("User already exists.");
-
-            var hashed = BCrypt.Net.BCrypt.HashPassword(dto.Password);
-
-            var user = new User
+            var admin = new Admin
             {
-                FullName = dto.FullName,
-                Email = dto.Email,
-                PasswordHash = hashed,
-                Role = Enum.Parse<UserRole>(dto.Role, true)
+                UserId      = user.Id,
+                Position    = "System Administrator",
+                Permissions = "FullAccess"
             };
-
-            await _userRepository.AddAsync(user);
-            await _userRepository.SaveChangesAsync();
-
-            return user;
+            _db.Admins.Add(admin);
+            user.AdminProfile = admin;
+            break;
         }
+
+        case UserRole.Instructor:
+        {
+            var instructor = new Instructor
+            {
+                UserId     = user.Id,
+                Position   = "Instructor",
+                Department = user.Department ?? string.Empty
+            };
+            _db.Instructors.Add(instructor);
+            user.InstructorProfile = instructor;
+            break;
+        }
+
+        case UserRole.Student:
+        {
+            var student = new Student
+            {
+                UserId      = user.Id,
+                GroupName   = user.Group?.Name ?? string.Empty,
+                YearOfStudy = 1
+            };
+            _db.Students.Add(student);
+            user.StudentProfile = student;
+            break;
+        }
+    }
+
+    await _db.SaveChangesAsync();
+    return user;
+}
+
 
         /// <summary>
         /// Логин через DTO (Email + Password)

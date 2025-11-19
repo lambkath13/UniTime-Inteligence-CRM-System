@@ -1,6 +1,12 @@
-namespace UniTimeCRM.Core.Interfaces;
+using UniTimeCRM.Core.Models;
 
-public interface IDepartmentService
+namespace UniTimeCRM.Core.Interfaces
 {
-    
+    public interface IDepartmentService
+    {
+        Task<IEnumerable<Department>> GetByFacultyAsync(int facultyId);
+        Task AddAsync(Department department);
+        Task UpdateAsync(Department department);
+        Task DeleteAsync(int id);
+    }
 }

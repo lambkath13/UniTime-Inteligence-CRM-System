@@ -1,0 +1,8 @@
+:root {
+  /* Breakpoints */
+  --mobile-sm: 480px;
+  --mobile: 767px;
+  --tablet: 1023px;
+  --laptop: 1279px;
+  --desktop: 1280px;
+}

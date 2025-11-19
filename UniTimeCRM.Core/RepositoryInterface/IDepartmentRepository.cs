@@ -1,6 +1,10 @@
-namespace UniTimeCRM.Core.RepositoryInterface;
+using UniTime.Models;
+using UniTimeCRM.Core.Models;
 
-public interface IDepartmentRepository
+namespace UniTimeCRM.Core.RepositoryInterface
 {
-    
+    public interface IDepartmentRepository : IRepository<Department>
+    {
+        Task<IEnumerable<Department>> GetByFacultyAsync(int facultyId);
+    }
 }

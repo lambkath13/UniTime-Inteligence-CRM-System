@@ -1,6 +1,12 @@
-namespace UniTimeCRM.Core.Interfaces;
+using UniTime.Models;
+using UniTimeCRM.Core.Models;
 
-public interface IDisciplineService
+namespace UniTimeCRM.Core.Interfaces
 {
-    
+    public interface IDisciplineService
+    {
+        Task<Discipline?> GetWithCoursesAsync(int id);
+        Task AddAsync(Discipline discipline);
+        Task<IEnumerable<Discipline>> GetAllAsync();
+    }
 }

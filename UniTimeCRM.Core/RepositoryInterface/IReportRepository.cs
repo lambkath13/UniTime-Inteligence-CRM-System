@@ -1,6 +1,10 @@
-namespace UniTimeCRM.Core.RepositoryInterface;
+using UniTime.Models;
+using UniTimeCRM.Core.Models;
 
-public interface IReportRepository
+namespace UniTimeCRM.Core.RepositoryInterface
 {
-    
+    public interface IReportRepository : IRepository<Report>
+    {
+        Task<IEnumerable<Report>> GetByTypeAsync(string type);
+    }
 }

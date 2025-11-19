@@ -1,6 +1,11 @@
-namespace UniTimeCRM.Core.Interfaces;
+using UniTime.Models;
+using UniTimeCRM.Core.Models;
 
-public class IReportService
+namespace UniTimeCRM.Core.Interfaces
 {
-    
+    public interface IReportService
+    {
+        Task<IEnumerable<Report>> GetByTypeAsync(string type);
+        Task AddAsync(Report report);
+    }
 }

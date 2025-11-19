@@ -1,4 +1,4 @@
-namespace UniTime.Models
+namespace UniTimeCRM.Core.Models
 {
     public enum UserRole
     {

@@ -1,6 +1,9 @@
-namespace UniTimeCRM.Core.RepositoryInterface;
+using UniTime.Models;
 
-public interface INotificationRepository
+namespace UniTimeCRM.Core.RepositoryInterface
 {
-    
+    public interface INotificationRepository : IRepository<Notification>
+    {
+        Task<IEnumerable<Notification>> GetUnreadByUserAsync(int userId);
+    }
 }

@@ -1,0 +1,81 @@
+.container {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin-top: 20px;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #4f46e5;
+  margin-bottom: 12px;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.select {
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  outline: none;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  background: #eef2ff;
+  color: #3730a3;
+  text-align: left;
+  padding: 10px;
+  font-weight: 600;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.table td {
+  padding: 10px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.input {
+  width: 80px;
+  padding: 5px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+}
+
+.excellent {
+  color: #15803d; /* green */
+  font-weight: 600;
+}
+
+.good {
+  color: #1d4ed8; /* blue */
+}
+
+.ok {
+  color: #ca8a04; /* yellow */
+}
+
+.bad {
+  color: #b91c1c; /* red */
+  font-weight: 600;
+}
+
+/* Адаптив */
+@media (max-width: 768px) {
+  .table th,
+  .table td {
+    font-size: 13px;
+    padding: 6px;
+  }
+}

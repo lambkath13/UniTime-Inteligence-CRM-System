@@ -1,6 +1,9 @@
-namespace UniTimeCRM.Core.RepositoryInterface;
+using UniTimeCRM.Core.Models;
 
-public interface IFacultyRepository
+namespace UniTimeCRM.Core.RepositoryInterface
 {
-    
+    public interface IFacultyRepository : IRepository<Faculty>
+    {
+        Task<Faculty?> GetWithDepartmentsAsync(int id);
+    }
 }
