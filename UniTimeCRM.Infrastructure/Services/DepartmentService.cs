@@ -14,6 +14,9 @@ namespace UniTimeCRM.Infrastructure.Services
             _repo = repo;
         }
 
+        public Task<IEnumerable<Department>> GetAllAsync() =>
+            _repo.GetAllAsync();
+
         public async Task<IEnumerable<Department>> GetByFacultyAsync(int facultyId) =>
             await _repo.GetByFacultyAsync(facultyId);
 

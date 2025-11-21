@@ -53,7 +53,7 @@ namespace UniTimeCRM.Infrastructure.Data
                 .HasMany(g => g.Students)
                 .WithOne(u => u.Group)
                 .HasForeignKey(u => u.GroupId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.Cascade);
 
             // --- Schedule Relations ---
             modelBuilder.Entity<Schedule>()
@@ -97,15 +97,17 @@ namespace UniTimeCRM.Infrastructure.Data
 
             // --- Department–Course ---
             modelBuilder.Entity<Department>()
-                .HasMany(d => d.Courses)
-                .WithOne()
-                .OnDelete(DeleteBehavior.Cascade);
+    .HasMany(d => d.Courses)
+    .WithOne(c => c.Department)
+    .HasForeignKey(c => c.DepartmentId)
+    .OnDelete(DeleteBehavior.SetNull);
 
-            // --- Discipline–Course ---
-            modelBuilder.Entity<Discipline>()
-                .HasMany(d => d.Courses)
-                .WithOne()
-                .OnDelete(DeleteBehavior.SetNull);
+modelBuilder.Entity<Discipline>()
+    .HasMany(d => d.Courses)
+    .WithOne(c => c.Discipline)
+    .HasForeignKey(c => c.DisciplineId)
+    .OnDelete(DeleteBehavior.SetNull);
+
 
             // --- Attendance ---
             modelBuilder.Entity<Attendance>()

@@ -6,7 +6,7 @@ using UniTimeCRM.Core.Models;
 namespace UniTime.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/department")]
     [Authorize]
     public class DepartmentController : ControllerBase
     {
@@ -15,6 +15,13 @@ namespace UniTime.Controllers
         public DepartmentController(IDepartmentService service)
         {
             _service = service;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var departments = await _service.GetAllAsync();
+            return Ok(departments);
         }
 
         [HttpGet("faculty/{facultyId}")]

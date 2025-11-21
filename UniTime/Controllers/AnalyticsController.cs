@@ -18,7 +18,6 @@ namespace UniTime.Controllers
         }
 
         // ---------- 1. Средние оценки по курсам ----------
-        // GET: /api/analytics/performance
         [HttpGet("performance")]
         public async Task<IActionResult> GetPerformance()
         {
@@ -28,6 +27,7 @@ namespace UniTime.Controllers
                 .Select(g => new
                 {
                     courseName = g.Key != null ? g.Key.Name : "Unknown course",
+                    // без Math.Round – просто среднее
                     averageGrade = g.Average(x => x.Value)
                 })
                 .OrderByDescending(x => x.averageGrade)
@@ -38,16 +38,15 @@ namespace UniTime.Controllers
         }
 
         // ---------- 2. Тренд посещаемости ----------
-        // GET: /api/analytics/attendance
         [HttpGet("attendance")]
         public async Task<IActionResult> GetAttendance()
         {
             var data = await _context.Attendances
-                // группируем по дате (без времени)
                 .GroupBy(a => a.Date.Date)
                 .Select(g => new
                 {
-                    date = g.Key, // ВАЖНО: без ToString здесь!
+                    date = g.Key,  // DateTime, фронт сам красиво форматирует
+                    // проценты, но без Round – округлим на фронте
                     presentRate = g.Average(x => x.IsPresent ? 100.0 : 0.0)
                 })
                 .OrderBy(x => x.date)
@@ -57,7 +56,6 @@ namespace UniTime.Controllers
         }
 
         // ---------- 3. Нагрузка по курсам ----------
-        // GET: /api/analytics/workload
         [HttpGet("workload")]
         public async Task<IActionResult> GetWorkload()
         {
@@ -77,15 +75,12 @@ namespace UniTime.Controllers
         }
 
         // ---------- 4. Использование аудиторий ----------
-        // GET: /api/analytics/rooms
         [HttpGet("rooms")]
         public async Task<IActionResult> GetRooms()
         {
             var totalSessions = await _context.Schedules.CountAsync();
             if (totalSessions == 0)
-            {
                 return Ok(Array.Empty<object>());
-            }
 
             var data = await _context.Schedules
                 .Include(s => s.Room)
@@ -93,9 +88,10 @@ namespace UniTime.Controllers
                 .Select(g => new
                 {
                     roomName = g.Key != null ? g.Key.Name : "Unknown room",
-                    utilization = (double)g.Count() / totalSessions
+                    // сразу проценты, но без Math.Round
+                    utilizationPercent = (double)g.Count() * 100.0 / totalSessions
                 })
-                .OrderByDescending(x => x.utilization)
+                .OrderByDescending(x => x.utilizationPercent)
                 .ToListAsync();
 
             return Ok(data);

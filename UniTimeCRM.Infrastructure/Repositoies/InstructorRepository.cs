@@ -9,6 +9,13 @@ namespace UniTimeCRM.Infrastructure.Repositoies
     {
         public InstructorRepository(AppDbContext context) : base(context) { }
 
+        public new async Task<IEnumerable<Instructor>> GetAllAsync()
+        {
+            return await _context.Instructors
+                .Include(i => i.User)
+                .ToListAsync();
+        }
+
         public async Task<Instructor?> GetInstructorWithCoursesAsync(int id)
         {
             return await _context.Instructors

@@ -1,43 +1,26 @@
+// src/Pages/StudentPage.jsx
 import React, { useEffect, useState } from "react";
 import API from "../Api/Api";
+import CourseFilters from "../Components/CourseFilters.jsx";
 import styles from "./StudentPage.module.css";
-import CourseFilters from "../Components/CourseFilters";
 
 export default function StudentsPage({ user }) {
   const [students, setStudents] = useState([]);
   const [search, setSearch] = useState("");
-  const [predictions, setPredictions] = useState({});
-  const [showFilters, setShowFilters] = useState(false);
-
-  const [filters, setFilters] = useState({
+  const [courseFilters, setCourseFilters] = useState({
     facultyId: "",
     departmentId: "",
     year: "",
     groupId: "",
     disciplineId: "",
-    search: "",
   });
 
+  // ---- загрузка студентов ----
   const loadStudents = async () => {
     try {
       const res = await API.get("/students");
       const data = res.data || [];
       setStudents(data);
-
-      const preds = {};
-      for (const student of data) {
-        try {
-          const predRes = await API.get(`/prediction/student/${student.id}`);
-          preds[student.id] = predRes.data.predicted;
-        } catch (e) {
-          console.error(
-            `Error loading prediction for student ${student.id}:`,
-            e
-          );
-          preds[student.id] = null;
-        }
-      }
-      setPredictions(preds);
     } catch (e) {
       console.error("Error loading students:", e);
       alert("Error loading students");
@@ -48,106 +31,101 @@ export default function StudentsPage({ user }) {
     loadStudents();
   }, []);
 
+  // ---- фильтрация ----
+  const filtered = students.filter((s) => {
+    const name = s.user?.fullName || s.fullName || "";
+    const email = s.user?.email || s.email || "";
+
+    const q = search.toLowerCase().trim();
+    if (
+      q &&
+      !name.toLowerCase().includes(q) &&
+      !email.toLowerCase().includes(q)
+    ) {
+      return false;
+    }
+
+    if (courseFilters.departmentId) {
+      const depId =
+        s.departmentId ??
+        s.DepartmentId ??
+        s.department?.id ??
+        s.department?.Id ??
+        null;
+      if (!depId || String(depId) !== String(courseFilters.departmentId)) {
+        return false;
+      }
+    }
+
+    if (courseFilters.facultyId) {
+      const facId =
+        s.facultyId ??
+        s.FacultyId ??
+        s.faculty?.id ??
+        s.faculty?.Id ??
+        null;
+      if (!facId || String(facId) !== String(courseFilters.facultyId)) {
+        return false;
+      }
+    }
+
+    if (courseFilters.year) {
+      const y = s.yearOfStudy ?? s.YearOfStudy ?? s.year ?? null;
+      if (!y || String(y) !== String(courseFilters.year)) {
+        return false;
+      }
+    }
+
+    if (courseFilters.groupId) {
+      const gid =
+        s.groupId ?? s.GroupId ?? s.group?.id ?? s.group?.Id ?? null;
+      if (!gid || String(gid) !== String(courseFilters.groupId)) {
+        return false;
+      }
+    }
+
+    if (courseFilters.disciplineId) {
+      const discId =
+        s.disciplineId ??
+        s.DisciplineId ??
+        s.discipline?.id ??
+        s.discipline?.Id ??
+        null;
+      if (!discId || String(discId) !== String(courseFilters.disciplineId)) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+
   const handleDelete = async (id) => {
     if (!window.confirm("Delete this student?")) return;
     try {
       await API.delete(`/students/${id}`);
-      loadStudents();
+      await loadStudents();
     } catch (e) {
       console.error("Error deleting student:", e);
       alert("Error deleting student");
     }
   };
 
-  const handleFiltersChange = (newFilters) => {
-    setFilters((prev) => ({ ...prev, ...newFilters }));
+  const getInitials = (name) => {
+    if (!name || name === "-") return "?";
+    return name
+      .split(" ")
+      .filter(Boolean)
+      .map((p) => p[0])
+      .join("")
+      .substring(0, 2)
+      .toUpperCase();
   };
-
-  // --- вспомогалки по связям ---
-
-  const getCoursesFromStudent = (s) => {
-    if (Array.isArray(s.courses)) return s.courses;
-    if (Array.isArray(s.Courses)) return s.Courses;
-    if (Array.isArray(s.userCourses)) {
-      return s.userCourses
-        .map((uc) => uc.course || uc.Course)
-        .filter(Boolean);
-    }
-    return [];
-  };
-
-  const matchFiltersByCourse = (s) => {
-    const courses = getCoursesFromStudent(s);
-
-    if (filters.facultyId || filters.departmentId || filters.disciplineId) {
-      const facultyId = filters.facultyId ? Number(filters.facultyId) : null;
-      const departmentId = filters.departmentId
-        ? Number(filters.departmentId)
-        : null;
-      const disciplineId = filters.disciplineId
-        ? Number(filters.disciplineId)
-        : null;
-
-      const hasMatch = courses.some((c) => {
-        const dep = c.department || c.Department;
-        const fac = dep?.faculty || dep?.Faculty;
-        const disc = c.discipline || c.Discipline;
-
-        if (facultyId && fac?.id !== facultyId) return false;
-        if (departmentId && dep?.id !== departmentId) return false;
-        if (disciplineId && disc?.id !== disciplineId) return false;
-
-        return true;
-      });
-
-      if (!hasMatch) return false;
-    }
-
-    if (filters.year) {
-      const year = Number(filters.year);
-      const y =
-        s.yearOfStudy ??
-        s.YearOfStudy ??
-        s.group?.year ??
-        s.group?.Year ??
-        s.user?.group?.year ??
-        null;
-      if (!y || y !== year) return false;
-    }
-
-    if (filters.groupId) {
-      const gId = Number(filters.groupId);
-      const gid =
-        s.groupId ??
-        s.GroupId ??
-        s.group?.id ??
-        s.group?.Id ??
-        s.user?.groupId ??
-        s.user?.GroupId ??
-        null;
-      if (!gid || gid !== gId) return false;
-    }
-
-    return true;
-  };
-
-  // поиск + фильтры
-  const filtered = students.filter((s) => {
-    const name = (s.fullName || s.user?.fullName || "").toLowerCase();
-    const email = (s.email || s.user?.email || "").toLowerCase();
-    const q = search.toLowerCase();
-
-    if (q && !name.includes(q) && !email.includes(q)) return false;
-    if (!matchFiltersByCourse(s)) return false;
-
-    return true;
-  });
 
   return (
     <div className={styles.container}>
       <h2 className={styles.title}>👩‍🎓 Students</h2>
 
-      {/* верхняя панель: поиск + кнопка фильтра */}
+      {/* верхняя панель: поиск */}
       <div className={styles.topBar}>
         <input
           type="text"
@@ -156,54 +134,69 @@ export default function StudentsPage({ user }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-
-        <button
-          type="button"
-          className={styles.filterButton}
-          onClick={() => setShowFilters((v) => !v)}
-        >
-          {showFilters ? "Hide filters" : "Filters"}
-        </button>
       </div>
 
-      {/* выпадающая панель фильтров по курсам/факультетам */}
-      {showFilters && (
-        <div className={styles.filtersCard}>
-          <CourseFilters onChange={handleFiltersChange} />
-        </div>
-      )}
+      {/* фильтры слева */}
+      <CourseFilters onChange={setCourseFilters} />
 
+      {/* таблица-«карточка» */}
       <div className={styles.tableWrapper}>
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Group</th>
-              <th>ML.NET prediction</th>
-              {user?.role === "Admin" && <th>Actions</th>}
+              <th>#</th>
+              <th>Student</th>
+              <th>Group / Year</th>
+              {user?.role === "Admin" && (
+                <th className={styles.actionsCol}>Actions</th>
+              )}
             </tr>
           </thead>
           <tbody>
-            {filtered.map((s) => {
-              const name = s.fullName || s.user?.fullName || "-";
-              const email = s.email || s.user?.email || "-";
+            {filtered.map((s, index) => {
+              const name = s.user?.fullName || s.fullName || "-";
+              const email = s.user?.email || s.email || "-";
               const group =
-                s.group || s.groupName || s.user?.group?.name || "-";
+                s.groupName ??
+                s.GroupName ??
+                s.group?.name ??
+                s.group?.Name ??
+                "-";
+              const year =
+                s.yearOfStudy ?? s.YearOfStudy ?? s.year ?? "-";
 
               return (
                 <tr key={s.id}>
-                  <td>{name}</td>
-                  <td>{email}</td>
-                  <td>{group}</td>
+                  <td>{index + 1}</td>
+
+                  {/* Student cell: avatar + name + email */}
                   <td>
-                    {predictions[s.id] !== undefined
-                      ? predictions[s.id] ?? "Error"
-                      : "Loading..."}
+                    <div className={styles.studentCell}>
+                      <div className={styles.avatar}>
+                        {getInitials(name)}
+                      </div>
+                      <div>
+                        <div className={styles.studentName}>{name}</div>
+                        <div className={styles.studentEmail}>{email}</div>
+                      </div>
+                    </div>
                   </td>
+
+                  {/* Group / Year badges */}
+                  <td>
+                    <div className={styles.badgeRow}>
+                      <span className={styles.badgePrimary}>{group}</span>
+                      <span className={styles.badgeGhost}>
+                        {year === "-" ? "—" : `${year} year`}
+                      </span>
+                    </div>
+                  </td>
+
                   {user?.role === "Admin" && (
-                    <td>
-                      <button className={`${styles.btn} ${styles.edit}`}>
+                    <td className={styles.actionsCell}>
+                      <button
+                        className={`${styles.btn} ${styles.edit}`}
+                      >
                         Edit
                       </button>
                       <button
@@ -217,9 +210,13 @@ export default function StudentsPage({ user }) {
                 </tr>
               );
             })}
+
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={user?.role === "Admin" ? 5 : 4}>
+                <td
+                  colSpan={user?.role === "Admin" ? 4 : 3}
+                  className={styles.emptyRow}
+                >
                   No students match current filters.
                 </td>
               </tr>

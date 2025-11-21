@@ -11,9 +11,12 @@ namespace UniTimeCRM.Core.Models
         [ForeignKey(nameof(UserId))]
         public User User { get; set; } = null!;
 
+        public int GroupId { get; set; }
+        public Group Group { get; set; } = null!;
         public string GroupName { get; set; } = string.Empty;
         public int YearOfStudy { get; set; }
 
-        public ICollection<Course> Courses { get; set; } = new List<Course>();
+        public ICollection<UserCourse>? Enrollments { get; set; }
+
     }
 }

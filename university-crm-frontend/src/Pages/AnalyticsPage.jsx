@@ -1,5 +1,19 @@
 import { useEffect, useState } from "react";
-import Chart from "react-apexcharts";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+  LineChart,
+  Line,
+} from "recharts";
 import API from "../Api/Api";
 import styles from "./AnalyticsPage.module.css";
 
@@ -9,234 +23,202 @@ export default function AnalyticsCharts() {
   const [workload, setWorkload] = useState([]);
   const [rooms, setRooms] = useState([]);
 
-  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    loadAnalytics();
+  }, []);
 
-useEffect(() => {
-  loadAnalytics();
-}, []);
+  const loadAnalytics = async () => {
+    try {
+      const [resPerformance, resAttendance, resWorkload, resRooms] =
+        await Promise.all([
+          API.get("/analytics/performance"),
+          API.get("/analytics/attendance"),
+          API.get("/analytics/workload"),
+          API.get("/analytics/rooms"),
+        ]);
 
-const loadAnalytics = async () => {
-  setLoading(true);
-  try {
-    const [perf, att, work, room] = await Promise.allSettled([
-      API.get("/analytics/performance"),
-      API.get("/analytics/attendance"),
-      API.get("/analytics/workload"),
-      API.get("/analytics/rooms"),
-    ]);
+      const perfData = (resPerformance.data || []).map((p) => ({
+        courseName: p.courseName,
+        averageGrade: Number(p.averageGrade?.toFixed?.(1) ?? p.averageGrade),
+      }));
 
-    if (perf.status === "fulfilled") {
-      setPerformance(perf.value.data || []);
+      const attData = (resAttendance.data || []).map((a) => {
+        const d = new Date(a.date);
+        const label = d.toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+        });
+        return {
+          dateLabel: label,
+          attendance: Number(a.presentRate?.toFixed?.(1) ?? a.presentRate),
+        };
+      });
+
+      const workloadData = (resWorkload.data || []).map((w) => ({
+        label: w.label,
+        sessions: w.sessions,
+      }));
+
+      const roomsData = (resRooms.data || []).map((r) => ({
+        roomName: r.roomName,
+        utilizationPercent: Number(
+          r.utilizationPercent?.toFixed?.(1) ?? r.utilizationPercent
+        ),
+      }));
+
+      setPerformance(perfData);
+      setAttendance(attData);
+      setWorkload(workloadData);
+      setRooms(roomsData);
+    } catch (error) {
+      console.error("Error loading analytics:", error);
+      alert("Failed to load analytics data.");
     }
-    if (att.status === "fulfilled") {
-      setAttendance(att.value.data || []);
-    }
-    if (work.status === "fulfilled") {
-      setWorkload(work.value.data || []);
-    }
-    if (room.status === "fulfilled") {
-      setRooms(room.value.data || []);
-    }
-  } catch (err) {
-    console.error("Error loading analytics:", err);
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
-const performanceOptions = {
-  chart: { type: "bar", toolbar: { show: false } },
-  plotOptions: { bar: { borderRadius: 6, columnWidth: "50%" } },
-  dataLabels: { enabled: false },
-  xaxis: {
-    categories: performance.map((p) => p.courseName || "Course"),
-    labels: { rotate: -30 },
-  },
-  yaxis: { title: { text: "Average grade" }, max: 100 },
-  tooltip: { y: { formatter: (val) => `${val.toFixed(1)}%` } },
-};
-
-const performanceSeries = [
-  {
-    name: "Average grade",
-    data: performance.map((p) => p.averageGrade ?? 0),
-  },
-];
-
-
-// =============== 2. Посещаемость по месяцам (Line) ===============
-const attendanceOptions = {
-  chart: { type: "line", toolbar: { show: false } },
-  stroke: { curve: "smooth", width: 3 },
-  dataLabels: { enabled: false },
-  xaxis: {
-    categories: attendance.map((a) => {
-      if (!a.date) return "";
-      const d = new Date(a.date);
-      // красивый формат, типа "Feb 1"
-      return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    }),
-  },
-  yaxis: {
-    min: 0,
-    max: 100,
-    title: { text: "Attendance (%)" },
-  },
-  tooltip: {
-    y: { formatter: (val) => `${val.toFixed(1)}%` },
-  },
-};
-
-const attendanceSeries = [
-  {
-    name: "Attendance",
-    data: attendance.map((a) => a.presentRate ?? 0),
-  },
-];
-
-
-
-const workloadOptions = {
-  chart: { type: "donut" },
-  labels: workload.map((w) => w.label || w.name || "Course"),
-  legend: {
-    position: "bottom",
-    fontSize: "12px",
-  },
-  dataLabels: {
-    enabled: true,
-    formatter: (val) => `${val.toFixed(1)}%`,
-  },
-};
-
-const workloadSeries = workload.map((w) => w.sessions ?? w.value ?? 0);
-
-
-const roomsOptions = {
-  chart: {
-    type: "bar",
-    toolbar: { show: false },
-  },
-  plotOptions: {
-    bar: {
-      horizontal: true,
-      borderRadius: 6,
-      barHeight: "60%",
-    },
-  },
-  dataLabels: { enabled: false },
-  xaxis: {
-    max: 100,
-    title: { text: "Utilization (%)" },
-  },
-  yaxis: {
-    labels: {
-      style: { fontSize: "11px" },
-    },
-  },
-  tooltip: {
-    y: { formatter: (val) => `${val.toFixed(1)}%` },
-  },
-};
-
-const roomsCategories = rooms.map(
-  (r) => r.roomName || r.name || r.code || "Room"
-);
-
-const roomsSeries = [
-  {
-    name: "Utilization",
-    data: rooms.map((r) =>
-      r.utilization != null ? r.utilization * 100 : 0
-    ),
-  },
-];
-
-const roomsOptionsWithCategories = {
-  ...roomsOptions,
-  yaxis: { ...roomsOptions.yaxis, categories: roomsCategories },
-};
-
+  const COLORS = ["#4F46E5", "#6366F1", "#818CF8", "#A5B4FC", "#C7D2FE"];
 
   return (
     <div className={styles.container}>
-      {loading && <div className={styles.info}>Loading analytics…</div>}
+      <h2 className={styles.title}>📊 University Analytics Dashboard</h2>
 
-      <div className={styles.grid}>
-        {/* 1. Средний балл по курсам */}
+      <div className={styles.chartsGrid}>
+        {/* --- 1. Средний балл по курсам --- */}
         <div className={styles.card}>
           <div className={styles.cardHeader}>
-            <h3 className={styles.cardTitle}>Average Grades by Course</h3>
+            <h3 className={styles.chartTitle}>Average Grades by Course</h3>
             <span className={styles.badge}>Academic</span>
           </div>
+<ResponsiveContainer width="100%" height={250}>
+  <BarChart
+    data={performance}
+    margin={{ top: 16, right: 16, left: 0, bottom: 32 }}
+  >
+    <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+    <XAxis
+      dataKey="courseName"
+      interval={0}
+      angle={-25}
+      textAnchor="end"
+      height={50}
+    />
+    <YAxis domain={[0, 100]} tickFormatter={(v) => v.toFixed(0)} />
+    <Tooltip
+      formatter={(value) => [
+        `${Number(value).toFixed(1)}`,
+        "Average grade",
+      ]}
+    />
+    <Bar
+      dataKey="averageGrade"
+      radius={[8, 8, 0, 0]}
+      fill="#4F46E5"
+    />
+  </BarChart>
+</ResponsiveContainer>
 
-          {performance.length === 0 ? (
-            <p className={styles.empty}>No performance data yet.</p>
-          ) : (
-            <Chart
-              options={performanceOptions}
-              series={performanceSeries}
-              type="bar"
-              height={300}
-            />
-          )}
         </div>
 
-        {/* 2. Тренд посещаемости */}
+        {/* --- 2. Посещаемость --- */}
         <div className={styles.card}>
           <div className={styles.cardHeader}>
-            <h3 className={styles.cardTitle}>Attendance Trend</h3>
-            <span className={styles.badgeBlue}>Engagement</span>
+            <h3 className={styles.chartTitle}>Attendance Trend</h3>
+            <span className={styles.badge}>Engagement</span>
           </div>
-
-          {attendance.length === 0 ? (
-            <p className={styles.empty}>No attendance data yet.</p>
-          ) : (
-            <Chart
-              options={attendanceOptions}
-              series={attendanceSeries}
-              type="line"
-              height={300}
-            />
-          )}
+<ResponsiveContainer width="100%" height={240}>
+  <LineChart data={attendance}>
+    <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+    <XAxis dataKey="dateLabel" />
+    <YAxis
+      domain={[0, 100]}
+      tickFormatter={(v) => `${v.toFixed(0)}%`}
+    />
+    <Tooltip
+      formatter={(value) => [
+        `${Number(value).toFixed(1)}%`,
+        "Attendance",
+      ]}
+    />
+    <Line
+      type="monotone"
+      dataKey="attendance"
+      stroke="#6366F1"
+      strokeWidth={3}
+      dot={{ r: 4, stroke: "#6366F1", fill: "#EEF2FF" }}
+      activeDot={{ r: 6 }}
+    />
+  </LineChart>
+</ResponsiveContainer>
         </div>
 
-        {/* 3. Нагрузка преподавателей */}
+        {/* --- 3. Нагрузка преподавателей --- */}
         <div className={styles.card}>
           <div className={styles.cardHeader}>
-            <h3 className={styles.cardTitle}>Instructor Workload</h3>
-            <span className={styles.badgePurple}>Staff</span>
+            <h3 className={styles.chartTitle}>Instructor Workload</h3>
+            <span className={styles.badge}>Staff</span>
           </div>
-
-          {workload.length === 0 ? (
-            <p className={styles.empty}>No workload data yet.</p>
-          ) : (
-            <Chart
-              options={workloadOptions}
-              series={workloadSeries}
-              type="donut"
-              height={300}
-            />
-          )}
+<ResponsiveContainer width="100%" height={280}>
+  <PieChart>
+    <Pie
+      data={workload}
+      dataKey="sessions"
+      nameKey="label"
+      innerRadius={70}
+      outerRadius={105}
+      paddingAngle={2}
+      labelLine={false}
+      label={(entry) => `${entry.label} (${entry.sessions})`}
+    >
+      {workload.map((entry, index) => (
+        <Cell
+          key={`cell-${index}`}
+          fill={COLORS[index % COLORS.length]}
+        />
+      ))}
+    </Pie>
+    <Tooltip formatter={(value) => [`${value}`, "Sessions"]} />
+    <Legend
+      layout="horizontal"
+      verticalAlign="bottom"
+      iconSize={10}
+      wrapperStyle={{ fontSize: "12px" }}
+    />
+  </PieChart>
+</ResponsiveContainer>
         </div>
 
-        {/* 4. Загруженность аудиторий */}
+        {/* --- 4. Загруженность аудиторий --- */}
         <div className={styles.card}>
           <div className={styles.cardHeader}>
-            <h3 className={styles.cardTitle}>Room Utilization</h3>
-            <span className={styles.badgeGreen}>Infrastructure</span>
+            <h3 className={styles.chartTitle}>Room Utilization</h3>
+            <span className={styles.badge}>Infrastructure</span>
           </div>
-
-          {rooms.length === 0 ? (
-            <p className={styles.empty}>No room utilization data yet.</p>
-          ) : (
-            <Chart
-              options={roomsOptionsWithCategories}
-              series={roomsSeries}
-              type="bar"
-              height={300}
-            />
-          )}
+<ResponsiveContainer width="100%" height={240}>
+  <BarChart
+    data={rooms}
+    layout="vertical"
+    margin={{ top: 16, right: 16, left: 40, bottom: 0 }}
+  >
+    <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+    <XAxis
+      type="number"
+      domain={[0, 100]}
+      tickFormatter={(v) => `${v.toFixed(0)}%`}
+    />
+    <YAxis type="category" dataKey="roomName" width={80} />
+    <Tooltip
+      formatter={(value) => [
+        `${Number(value).toFixed(1)}%`,
+        "Utilization",
+      ]}
+    />
+    <Bar
+      dataKey="utilizationPercent"
+      radius={[0, 8, 8, 0]}
+      fill="#22C55E"
+    />
+  </BarChart>
+</ResponsiveContainer>
         </div>
       </div>
     </div>

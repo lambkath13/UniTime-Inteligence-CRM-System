@@ -6,7 +6,7 @@ using UniTimeCRM.Core.Models;
 namespace UniTime.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/faculty")]
     [Authorize]
     public class FacultyController : ControllerBase
     {

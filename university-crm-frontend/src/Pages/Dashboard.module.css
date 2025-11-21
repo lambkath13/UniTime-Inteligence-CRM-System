@@ -1,114 +1,361 @@
+/* src/Pages/Dashboard.module.css */
+
 .container {
   display: flex;
   min-height: 100vh;
-  background: #f9fafb;
-  color: #1f2937;
+  background: #eef2ff;
 }
 
+/* основная колонка с контентом */
 .main {
   flex: 1;
   display: flex;
   flex-direction: column;
-  transition: all 0.3s ease;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, #6366f11f 0, transparent 55%),
+    radial-gradient(circle at bottom right, #a855f71a 0, transparent 55%),
+    #f9fafb;
 }
 
-/* --- Navbar --- */
+/* NAVBAR */
 .navbar {
-  background-color: #4f46e5;
-  color: white;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 24px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 24px;
+  background: linear-gradient(to right, #4f46e5, #6366f1);
+  color: #fff;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
 }
 
 .leftSection {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .menuButton {
-  background: transparent;
   border: none;
-  color: white;
-  font-size: 22px;
+  outline: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
   cursor: pointer;
-  display: none;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menuButton:hover {
+  background: rgba(255, 255, 255, 0.28);
 }
 
 .logo {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
 }
 
 .userInfo {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .userName {
+  font-size: 14px;
   font-weight: 500;
 }
 
 .logout {
-  background-color: white;
-  color: #4f46e5;
-  padding: 6px 12px;
-  border-radius: 6px;
   border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  background: #f9fafb;
+  color: #4b5563;
   cursor: pointer;
-  transition: all 0.3s ease;
 }
 
 .logout:hover {
-  background-color: #eef2ff;
+  background: #e5e7eb;
 }
 
-/* --- Dashboard Stats --- */
+/* верхние стат-карточки */
 .statsGrid {
+  padding: 16px 24px 10px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-  padding: 20px 24px 0 24px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
 }
 
-/* --- Main Content --- */
+/* общий контент (для маршрутов кроме dashboard) */
 .content {
-  flex: 1;
-  padding: 24px;
-  overflow-y: auto;
+  padding: 20px 24px 32px;
 }
 
-/* --- Адаптив --- */
+/* РАДАР + TODAY OVERVIEW */
+.dashboardRow {
+  margin: 4px 24px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.7fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* карточка с радар-чартом */
+.chartCard {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 18px 18px 20px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+}
+
+.chartHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.chartTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.chartSubtitle {
+  font-size: 12px;
+  margin-top: 2px;
+  color: #6b7280;
+}
+
+.chartBadge {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4f46e5;
+  border: 1px solid rgba(79, 70, 229, 0.18);
+}
+
+.chartBody {
+  margin-top: 10px;
+  height: 230px;
+}
+
+.chartEmpty {
+  margin-top: 20px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* правая фиолетовая панель */
+.sidePanel {
+  background: radial-gradient(circle at top left, #a5b4fc, #4f46e5);
+  color: #fff;
+  border-radius: 22px;
+  padding: 18px 20px 20px;
+  box-shadow: 0 18px 45px rgba(30, 64, 175, 0.45);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 260px;
+}
+
+.panelTitle {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.panelSubtitle {
+  font-size: 12px;
+  color: rgba(249, 250, 251, 0.85);
+}
+
+.metricList {
+  list-style: none;
+  margin: 12px 0 10px;
+  padding: 0;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.18);
+  overflow: hidden;
+}
+
+.metricList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.metricList li:nth-child(2) {
+  background: rgba(15, 23, 42, 0.25);
+}
+
+.metricLabel {
+  opacity: 0.9;
+}
+
+.metricValue {
+  font-weight: 600;
+}
+
+.highlight {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.35);
+}
+
+/* блок индикатора загрузки преподов */
+.utilBlock {
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.utilHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.utilPercent {
+  font-weight: 600;
+}
+
+.utilBar {
+  position: relative;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.4);
+  overflow: hidden;
+}
+
+.utilBarFill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to right, #bbf7d0, #22c55e);
+  transition: width 0.35s ease-out;
+}
+
+.utilHint {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+/* кнопки быстрых действий */
+.quickActions {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quickButton {
+  font-size: 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 250, 252, 0.85);
+  background: rgba(249, 250, 251, 0.1);
+  color: #f9fafb;
+  padding: 6px 10px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.quickButton:hover {
+  background: rgba(249, 250, 251, 0.25);
+}
+
+/* нижние инсайты */
+.insightsRow {
+  margin: 16px 24px 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.insightCard {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 18px;
+  padding: 14px 16px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.insightCard h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 2px;
+}
+
+.insightCard p {
+  margin: 0;
+  color: #4b5563;
+}
+
+.insightNote {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+/* адаптивы */
 @media (max-width: 1024px) {
-  .menuButton {
-    display: block;
+  .dashboardRow {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .statsGrid {
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  .sidePanel {
+    min-height: 0;
+  }
+
+  .insightsRow {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .navbar {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .userInfo {
-    width: 100%;
-    justify-content: space-between;
+    padding: 8px 14px;
   }
 
   .content {
-    padding: 16px;
+    padding: 16px 14px 28px;
+  }
+
+  .statsGrid {
+    padding: 12px 14px 8px;
+  }
+
+  .dashboardRow {
+    margin: 4px 14px 0;
+  }
+
+  .insightsRow {
+    margin: 14px 14px 0;
+  }
+
+  .chartBody {
+    height: 210px;
   }
 }

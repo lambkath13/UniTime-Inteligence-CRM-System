@@ -1,17 +1,11 @@
 // src/Pages/GradebookPage.jsx
 import { useEffect, useState } from "react";
-import { BookOpen } from "lucide-react";
 import API from "../Api/Api";
 import GradebookTable from "../Components/GradebookTable";
 import StudentPredictCard from "../Components/StudentPredictCard";
 import styles from "./GradebookPage.module.css";
 
 export default function GradebookPage({ user }) {
-  const [courses, setCourses] = useState([]);
-  const [selectedCourseId, setSelectedCourseId] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  // ---- для студента ----
   const [myGrades, setMyGrades] = useState([]);
   const [myLoading, setMyLoading] = useState(true);
 
@@ -25,7 +19,6 @@ export default function GradebookPage({ user }) {
       setMyLoading(true);
       try {
         const { data } = await API.get(`/grades/${user.id}`);
-        // data = список Grade с навигацией Course
         setMyGrades(
           (data || []).map((g) => ({
             id: g.id,
@@ -43,25 +36,6 @@ export default function GradebookPage({ user }) {
 
     loadMyGrades();
   }, [isStudent, user]);
-
-  // ===== Загрузка данных для ADMIN/INSTRUCTOR =====
-  useEffect(() => {
-    if (isStudent) return; // студентам общий список курсов не нужен
-
-    const load = async () => {
-      setLoading(true);
-      try {
-        const { data } = await API.get("/courses");
-        setCourses(data || []);
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    load();
-  }, [isStudent]);
 
   // ================== РЕНДЕР ==================
 
@@ -117,7 +91,6 @@ export default function GradebookPage({ user }) {
           </div>
         )}
 
-        {/* Карточка предикта только в грейдбуке */}
         <div className={styles.predictionBlock}>
           <StudentPredictCard />
         </div>
@@ -128,44 +101,9 @@ export default function GradebookPage({ user }) {
   // ---- Вариант для ADMIN / INSTRUCTOR ----
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <h2 className={styles.title}>Gradebook</h2>
-          <p className={styles.subtitle}>
-            Track student grades and progress by course.
-          </p>
-        </div>
-
-        <div className={styles.filter}>
-          <span className={styles.filterLabel}>
-            <BookOpen size={16} /> Course
-          </span>
-          <select
-            className={styles.select}
-            value={selectedCourseId}
-            onChange={(e) => setSelectedCourseId(e.target.value)}
-          >
-            <option value="">All courses</option>
-            {courses.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.code ? `${c.code} — ${c.name}` : c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </header>
-
-      {loading && (
-        <div className={styles.info}>Loading courses…</div>
-      )}
-
       <div className={styles.card}>
-        {/* не забудь передать user внутрь GradebookTable,
-           чтобы там запретить редактирование студентам */}
-        <GradebookTable
-          user={user}
-          courseId={selectedCourseId || null}
-        />
+        {/* courseId больше не нужен – фильтр внутри таблицы */}
+        <GradebookTable user={user} />
       </div>
 
       <div className={styles.predictionBlock}>

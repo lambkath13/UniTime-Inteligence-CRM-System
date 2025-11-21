@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using UniTimeCRM.Core.Interfaces;
 using UniTimeCRM.Core.Models;
+using System.Linq;
 
 namespace UniTime.Controllers
 {
@@ -17,18 +18,41 @@ namespace UniTime.Controllers
             _service = service;
         }
 
+        // --------- LIST ----------
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
             var instructors = await _service.GetAllAsync();
-            return Ok(instructors);
+
+            var result = instructors.Select(i => new
+            {
+                id = i.Id,
+                fullName = i.User != null ? i.User.FullName : string.Empty,
+                email = i.User != null ? i.User.Email : string.Empty,
+                department = i.Department,
+                position = i.Position
+            });
+
+            return Ok(result);
         }
 
+        // --------- DETAILS ----------
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var instructor = await _service.GetByIdAsync(id);
-            return instructor == null ? NotFound() : Ok(instructor);
+            var i = await _service.GetByIdAsync(id);
+            if (i == null) return NotFound();
+
+            var dto = new
+            {
+                id = i.Id,
+                fullName = i.User != null ? i.User.FullName : string.Empty,
+                email = i.User != null ? i.User.Email : string.Empty,
+                department = i.Department,
+                position = i.Position
+            };
+
+            return Ok(dto);
         }
 
         [HttpPost]

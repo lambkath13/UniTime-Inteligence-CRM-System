@@ -58,7 +58,7 @@ export default function StudentPredictCard() {
               name="quiz1"
               type="number"
               min="0"
-              max="100"
+              max="10"
               value={form.quiz1}
               onChange={handleChange}
               required
@@ -70,7 +70,7 @@ export default function StudentPredictCard() {
               name="midterm"
               type="number"
               min="0"
-              max="100"
+              max="20"
               value={form.midterm}
               onChange={handleChange}
               required
@@ -82,7 +82,7 @@ export default function StudentPredictCard() {
               name="quiz2"
               type="number"
               min="0"
-              max="100"
+              max="10"
               value={form.quiz2}
               onChange={handleChange}
               required

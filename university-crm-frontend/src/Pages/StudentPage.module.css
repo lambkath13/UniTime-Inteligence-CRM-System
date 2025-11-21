@@ -1,7 +1,19 @@
+.container {
+  padding: 18px 24px 32px;
+}
+
+.title {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 12px;
+}
+
+/* верхняя панель поиска */
 .topBar {
   display: flex;
-  gap: 8px;
   align-items: center;
+  gap: 12px;
   margin-bottom: 12px;
 }
 
@@ -9,31 +21,186 @@
   flex: 1;
   border-radius: 999px;
   border: 1px solid #e5e7eb;
-  padding: 8px 12px;
-  font-size: 14px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
   outline: none;
+  background-color: #f9fafb;
+}
+
+.search::placeholder {
+  color: #9ca3af;
 }
 
 .search:focus {
   border-color: #4f46e5;
-  box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.08);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.1);
 }
 
-.filterButton {
-  padding: 8px 14px;
-  border-radius: 999px;
+/* карточка таблицы */
+.tableWrapper {
+  margin-top: 16px;
+  background: #ffffff;
+  border-radius: 16px;
   border: 1px solid #e5e7eb;
-  background: #f9fafb;
-  font-size: 14px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.06);
+  overflow-x: auto;
+}
+
+/* сама таблица */
+.table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+
+.table thead {
+  background-color: #f9fafb;
+}
+
+.table th,
+.table td {
+  padding: 10px 16px;
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.table th {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.72rem;
+  color: #6b7280;
+}
+
+.table tbody tr {
+  border-top: 1px solid #f3f4f6;
+}
+
+.table tbody tr:nth-child(odd) {
+  background-color: #fbfbff;
+}
+
+.table tbody tr:hover {
+  background-color: #eef2ff;
+}
+
+/* ячейка студента: аватар + данные */
+.studentCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.studentName {
+  font-weight: 500;
+  color: #111827;
+}
+
+.studentEmail {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* бейджи группы и курса */
+.badgeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.badgePrimary {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: #eef2ff;
+  color: #4f46e5;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.badgeGhost {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px dashed #e5e7eb;
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+
+/* кнопки */
+.btn {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
   cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.05s ease;
+  margin-left: 6px;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.edit {
+  background-color: #eef2ff;
+  color: #4f46e5;
+}
+
+.edit:hover {
+  background-color: #e0e7ff;
+}
+
+.delete {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.delete:hover {
+  background-color: #fecaca;
+}
+
+.actionsCol {
+  width: 140px;
+}
+
+.actionsCell {
+  text-align: right;
   white-space: nowrap;
 }
 
-.filterButton:hover {
-  background: #eef2ff;
-  border-color: #4f46e5;
+/* строка "нет данных" */
+.emptyRow {
+  padding: 16px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #9ca3af;
 }
 
-.filtersCard {
-  margin-bottom: 12px;
+/* адаптив */
+@media (max-width: 768px) {
+  .container {
+    padding: 12px 12px 24px;
+  }
+
+  .table {
+    min-width: 540px;
+  }
+
+  .title {
+    font-size: 1.2rem;
+  }
 }

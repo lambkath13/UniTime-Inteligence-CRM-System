@@ -1,5 +1,3 @@
-using System.Text.RegularExpressions;
-
 namespace UniTime.Models;
 
 public class Schedule
@@ -11,10 +9,10 @@ public class Schedule
 
     // Связи
     public int RoomId { get; set; }
-    public Room Room { get; set; }
+    public Room Room { get; set; } = null!;
 
     public int CourseId { get; set; }
-    public Course Course { get; set; }
+    public Course Course { get; set; } = null!;
 
     public int? GroupId { get; set; }
     public Group? Group { get; set; }

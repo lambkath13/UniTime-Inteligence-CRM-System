@@ -4,26 +4,44 @@ using Microsoft.EntityFrameworkCore;
 using UniTime.Models;
 using UniTimeCRM.Infrastructure.Data;
 
-namespace UniTime.Controllers;
-
-[ApiController]
-[Route("api/[controller]")]
-public class GroupsController : ControllerBase
+namespace UniTime.Controllers
 {
-    private readonly AppDbContext _context;
-    public GroupsController(AppDbContext context) => _context = context;
-
-    [HttpGet]
-    [Authorize]
-    public async Task<IActionResult> GetGroups() =>
-        Ok(await _context.Groups.Include(g => g.Students).ToListAsync());
-
-    [HttpPost]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> CreateGroup(Group group)
+    [ApiController]
+    [Route("api/groups")]
+    [Authorize] // общая авторизация для всех методов
+    public class GroupsController : ControllerBase
     {
-        _context.Groups.Add(group);
-        await _context.SaveChangesAsync();
-        return Ok(group);
+        private readonly AppDbContext _context;
+
+        public GroupsController(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetGroups()
+        {
+            var items = await _context.Groups
+                .Select(g => new
+                {
+                    id = g.Id,
+                    name = g.Name,
+                    year = g.Year
+                })
+                .OrderBy(g => g.year)
+                .ThenBy(g => g.name)
+                .ToListAsync();
+
+            return Ok(items);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> CreateGroup([FromBody] Group group)
+        {
+            _context.Groups.Add(group);
+            await _context.SaveChangesAsync();
+            return Ok(group);
+        }
     }
 }

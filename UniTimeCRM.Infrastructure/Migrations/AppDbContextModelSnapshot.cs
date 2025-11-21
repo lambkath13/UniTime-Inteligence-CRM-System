@@ -47,9 +47,6 @@ namespace UniTimeCRM.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int?>("StudentId")
-                        .HasColumnType("integer");
-
                     b.HasKey("Id");
 
                     b.HasIndex("DepartmentId");
@@ -58,38 +55,7 @@ namespace UniTimeCRM.Infrastructure.Migrations
 
                     b.HasIndex("InstructorId");
 
-                    b.HasIndex("StudentId");
-
                     b.ToTable("Courses");
-                });
-
-            modelBuilder.Entity("UniTime.Models.Grade", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("CourseId")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("Date")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Value")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CourseId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Grades");
                 });
 
             modelBuilder.Entity("UniTime.Models.Group", b =>
@@ -100,6 +66,9 @@ namespace UniTimeCRM.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -108,6 +77,8 @@ namespace UniTimeCRM.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DepartmentId");
 
                     b.ToTable("Groups");
                 });
@@ -121,7 +92,7 @@ namespace UniTimeCRM.Infrastructure.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("Date")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsRead")
                         .HasColumnType("boolean");
@@ -175,7 +146,7 @@ namespace UniTimeCRM.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("Day")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<TimeSpan>("End")
                         .HasColumnType("interval");
@@ -248,9 +219,14 @@ namespace UniTimeCRM.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("StudentId")
+                        .HasColumnType("integer");
+
                     b.HasKey("UserId", "CourseId");
 
                     b.HasIndex("CourseId");
+
+                    b.HasIndex("StudentId");
 
                     b.ToTable("UserCourses");
                 });
@@ -264,7 +240,7 @@ namespace UniTimeCRM.Infrastructure.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Permissions")
                         .IsRequired()
@@ -294,7 +270,7 @@ namespace UniTimeCRM.Infrastructure.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("Date")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsPresent")
                         .HasColumnType("boolean");
@@ -391,7 +367,7 @@ namespace UniTimeCRM.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Question")
                         .IsRequired()
@@ -400,6 +376,35 @@ namespace UniTimeCRM.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Faqs");
+                });
+
+            modelBuilder.Entity("UniTimeCRM.Core.Models.Grade", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Value")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Grades");
                 });
 
             modelBuilder.Entity("UniTimeCRM.Core.Models.Instructor", b =>
@@ -443,7 +448,7 @@ namespace UniTimeCRM.Infrastructure.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Data")
                         .IsRequired()
@@ -499,6 +504,9 @@ namespace UniTimeCRM.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("GroupId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("GroupName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -511,6 +519,8 @@ namespace UniTimeCRM.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("GroupId");
+
                     b.HasIndex("UserId")
                         .IsUnique();
 
@@ -519,12 +529,12 @@ namespace UniTimeCRM.Infrastructure.Migrations
 
             modelBuilder.Entity("UniTime.Models.Course", b =>
                 {
-                    b.HasOne("UniTimeCRM.Core.Models.Department", null)
+                    b.HasOne("UniTimeCRM.Core.Models.Department", "Department")
                         .WithMany("Courses")
                         .HasForeignKey("DepartmentId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("UniTimeCRM.Core.Models.Discipline", null)
+                    b.HasOne("UniTimeCRM.Core.Models.Discipline", "Discipline")
                         .WithMany("Courses")
                         .HasForeignKey("DisciplineId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -533,28 +543,18 @@ namespace UniTimeCRM.Infrastructure.Migrations
                         .WithMany("Courses")
                         .HasForeignKey("InstructorId");
 
-                    b.HasOne("UniTimeCRM.Core.Models.Student", null)
-                        .WithMany("Courses")
-                        .HasForeignKey("StudentId");
+                    b.Navigation("Department");
+
+                    b.Navigation("Discipline");
                 });
 
-            modelBuilder.Entity("UniTime.Models.Grade", b =>
+            modelBuilder.Entity("UniTime.Models.Group", b =>
                 {
-                    b.HasOne("UniTime.Models.Course", "Course")
-                        .WithMany()
-                        .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.HasOne("UniTimeCRM.Core.Models.Department", "Department")
+                        .WithMany("Groups")
+                        .HasForeignKey("DepartmentId");
 
-                    b.HasOne("UniTime.Models.User", "User")
-                        .WithMany("Grades")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Course");
-
-                    b.Navigation("User");
+                    b.Navigation("Department");
                 });
 
             modelBuilder.Entity("UniTime.Models.Notification", b =>
@@ -596,9 +596,8 @@ namespace UniTimeCRM.Infrastructure.Migrations
             modelBuilder.Entity("UniTime.Models.User", b =>
                 {
                     b.HasOne("UniTime.Models.Group", "Group")
-                        .WithMany("Students")
-                        .HasForeignKey("GroupId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .WithMany()
+                        .HasForeignKey("GroupId");
 
                     b.Navigation("Group");
                 });
@@ -610,6 +609,10 @@ namespace UniTimeCRM.Infrastructure.Migrations
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("UniTimeCRM.Core.Models.Student", null)
+                        .WithMany("Enrollments")
+                        .HasForeignKey("StudentId");
 
                     b.HasOne("UniTime.Models.User", "User")
                         .WithMany("UserCourses")
@@ -663,6 +666,25 @@ namespace UniTimeCRM.Infrastructure.Migrations
                     b.Navigation("Faculty");
                 });
 
+            modelBuilder.Entity("UniTimeCRM.Core.Models.Grade", b =>
+                {
+                    b.HasOne("UniTime.Models.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UniTime.Models.User", "User")
+                        .WithMany("Grades")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("UniTimeCRM.Core.Models.Instructor", b =>
                 {
                     b.HasOne("UniTimeCRM.Core.Models.Department", null)
@@ -690,11 +712,19 @@ namespace UniTimeCRM.Infrastructure.Migrations
 
             modelBuilder.Entity("UniTimeCRM.Core.Models.Student", b =>
                 {
+                    b.HasOne("UniTime.Models.Group", "Group")
+                        .WithMany("Students")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("UniTime.Models.User", "User")
                         .WithOne("StudentProfile")
                         .HasForeignKey("UniTimeCRM.Core.Models.Student", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Group");
 
                     b.Navigation("User");
                 });
@@ -737,6 +767,8 @@ namespace UniTimeCRM.Infrastructure.Migrations
                 {
                     b.Navigation("Courses");
 
+                    b.Navigation("Groups");
+
                     b.Navigation("Instructors");
                 });
 
@@ -757,7 +789,7 @@ namespace UniTimeCRM.Infrastructure.Migrations
 
             modelBuilder.Entity("UniTimeCRM.Core.Models.Student", b =>
                 {
-                    b.Navigation("Courses");
+                    b.Navigation("Enrollments");
                 });
 #pragma warning restore 612, 618
         }
