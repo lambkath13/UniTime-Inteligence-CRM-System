@@ -5,7 +5,7 @@ using UniTimeCRM.Core.Interfaces;
 namespace UniTime.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/agent")]
     public class AgentController : ControllerBase
     {
         private readonly IAgentService _agentService;

@@ -1,170 +1,92 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using UniTime.Models;
-using UniTimeCRM.Core.Models;          // если нужно для UserRole
-using UniTimeCRM.Infrastructure.Data;
+using UniTimeCRM.Core.Dto;
+using UniTimeCRM.Core.Interfaces;
 
-[ApiController]
-[Route("api/courses")]
-public class CoursesController : ControllerBase
+namespace UniTime.Controllers
 {
-    private readonly AppDbContext _context;
-    public CoursesController(AppDbContext context) => _context = context;
-
-    // DTO для создания курса
-    public class CreateCourseDto
+    [ApiController]
+    [Route("api/courses")]
+    public class CoursesController : ControllerBase
     {
-        public string Name { get; set; } = "";
-        public string Description { get; set; } = "";
-        public int DepartmentId { get; set; }
-        public int DisciplineId { get; set; }
+        private readonly ICourseService _courseService;
 
-        public int InstructorId { get; set; }
-        public int RoomId { get; set; }
-    }
+        public CoursesController(ICourseService courseService)
+        {
+            _courseService = courseService;
+        }
 
-    // ====== GET: api/courses  (для карточек) ======
-    [HttpGet]
-    [Authorize]
-    public async Task<IActionResult> GetCourses()
-    {
-        var courses = await _context.Courses
-            .Include(c => c.Department)
-            .Include(c => c.Discipline)
-            .Include(c => c.UserCourses)!.ThenInclude(uc => uc.User)
-            .Include(c => c.Schedules)!.ThenInclude(s => s.Room)
-            .Select(c => new
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> GetCourses()
+        {
+            var courses = await _courseService.GetAllCoursesAsync();
+            return Ok(courses);
+        }
+
+        [HttpGet("{id}")]
+        [Authorize]
+        public async Task<IActionResult> GetCourse(int id)
+        {
+            try
             {
-                c.Id,
-                c.Name,
-                c.Description,
+                var course = await _courseService.GetCourseByIdAsync(id);
+                if (course == null) return NotFound();
+                return Ok(course);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { error = ex.Message });
+            }
+        }
 
-                DepartmentId = c.DepartmentId,
-                DisciplineId = c.DisciplineId,
-
-                Department = c.Department == null
-                    ? null
-                    : new
-                    {
-                        c.Department.Id,
-                        c.Department.Name
-                    },
-
-                Discipline = c.Discipline == null
-                    ? null
-                    : new
-                    {
-                        c.Discipline.Id,
-                        c.Discipline.Name
-                    },
-
-                UserCourses = c.UserCourses!.Select(uc => new
-                {
-                    uc.UserId,
-                    uc.RoleInCourse,
-                    User = uc.User == null
-                        ? null
-                        : new
-                        {
-                            uc.User.Id,
-                            uc.User.FullName,
-                            uc.User.Email,
-                            uc.User.Department
-                        }
-                }),
-
-                Schedules = c.Schedules!.Select(s => new
-                {
-                    s.Id,
-                    Room = s.Room == null
-                        ? null
-                        : new
-                        {
-                            s.Room.Id,
-                            s.Room.Name,
-                            s.Room.Capacity
-                        }
-                })
-            })
-            .ToListAsync();
-
-        return Ok(courses);
-    }
-
-    // ====== POST: api/courses  (создание курса) ======
-    [HttpPost]
-    [Authorize(Roles = "Admin,Instructor")]
-    public async Task<IActionResult> CreateCourse([FromBody] CreateCourseDto dto)
-    {
-        // создаём сам курс
-        var course = new Course
+        [HttpPost]
+        [Authorize(Roles = "Admin,Instructor")]
+        public async Task<IActionResult> CreateCourse([FromBody] CreateCourseDto dto)
         {
-            Name = dto.Name,
-            Description = dto.Description,
-            DepartmentId = dto.DepartmentId,
-            DisciplineId = dto.DisciplineId
-        };
+            try
+            {
+                var course = await _courseService.CreateCourseAsync(dto);
+                return CreatedAtAction(nameof(GetCourse), new { id = course.Id }, course);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
 
-        _context.Courses.Add(course);
-        await _context.SaveChangesAsync(); // чтобы появился Id
-
-        // привязываем инструктора через UserCourse
-        var userCourse = new UserCourse
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Admin,Instructor")]
+        public async Task<IActionResult> UpdateCourse(int id, [FromBody] UpdateCourseDto dto)
         {
-            UserId = dto.InstructorId,
-            CourseId = course.Id,
-            RoleInCourse = "Instructor"
-        };
-        _context.UserCourses.Add(userCourse);
+            try
+            {
+                var course = await _courseService.UpdateCourseAsync(id, dto);
+                return Ok(course);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { error = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
 
-        // создаём одно занятие с выбранной комнатой
-        var schedule = new Schedule
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteCourse(int id)
         {
-            CourseId = course.Id,
-            RoomId = dto.RoomId,
-            Day = DateTime.Today,
-            Start = new TimeSpan(9, 0, 0),
-            End = new TimeSpan(10, 30, 0)
-        };
-        _context.Schedules.Add(schedule);
-
-        await _context.SaveChangesAsync();
-
-        // ВАЖНО: не возвращаем entity с навигациями → нет циклов
-        // Фронт всё равно делает reload /courses
-        return NoContent();
-    }
-
-    // ====== PUT: api/courses/{id} (обновление курса) ======
-    [HttpPut("{id}")]
-    [Authorize(Roles = "Admin,Instructor")]
-    public async Task<IActionResult> UpdateCourse(int id, [FromBody] CreateCourseDto dto)
-    {
-        var course = await _context.Courses.FindAsync(id);
-        if (course == null) return NotFound();
-
-        course.Name = dto.Name;
-        course.Description = dto.Description;
-        course.DepartmentId = dto.DepartmentId;
-        course.DisciplineId = dto.DisciplineId;
-
-        await _context.SaveChangesAsync();
-
-        // тут тоже отдаём минимальный ответ без навигаций
-        return NoContent();
-    }
-
-    // ====== DELETE: api/courses/{id} ======
-    [HttpDelete("{id}")]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> DeleteCourse(int id)
-    {
-        var course = await _context.Courses.FindAsync(id);
-        if (course == null) return NotFound();
-
-        _context.Courses.Remove(course);
-        await _context.SaveChangesAsync();
-        return NoContent();
+            try
+            {
+                await _courseService.DeleteCourseAsync(id);
+                return NoContent();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { error = ex.Message });
+            }
+        }
     }
 }

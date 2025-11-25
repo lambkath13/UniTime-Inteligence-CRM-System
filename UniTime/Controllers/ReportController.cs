@@ -6,7 +6,7 @@ using UniTimeCRM.Core.Models;
 namespace UniTime.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/report")]
     [Authorize(Roles = "Admin,Instructor")]
     public class ReportController : ControllerBase
     {

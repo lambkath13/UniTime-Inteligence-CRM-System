@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using UniTime.Dto;
@@ -91,9 +92,6 @@ public async Task<User> RegisterAsync(RegisterDto dto)
 }
 
 
-        /// <summary>
-        /// Логин через DTO (Email + Password)
-        /// </summary>
         public async Task<string> LoginAsync(LoginDto dto)
         {
             var user = await _userRepository.GetByEmailAsync(dto.Email)
@@ -138,5 +136,26 @@ public async Task<User> RegisterAsync(RegisterDto dto)
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
+
+public async Task<User> FindOrCreateFromGoogleAsync(GoogleUserInfo info)
+{
+    // ✅ Добавлена проверка на null
+    if (info?.Email == null)
+        throw new ArgumentException("Google user info is invalid");
+
+    var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == info.Email);
+    if (user != null) return user;
+
+    user = new User
+    {
+        FullName = info.Name ?? "Unknown",
+        Email = info.Email,
+        Role = UserRole.Student
+    };
+    
+    _db.Users.Add(user);
+    await _db.SaveChangesAsync();
+    return user;
+}
     }
 }

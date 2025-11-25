@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import API from "../Api/Api";
 import styles from "./LoginPage.module.css";
+import GoogleAuth from "../Components/GoogleAuth"; 
+
 
 export default function LoginPage({ onLogin }) {
   const [email, setEmail] = useState("");
@@ -43,6 +45,11 @@ export default function LoginPage({ onLogin }) {
             Login
           </button>
         </form>
+      
+        <div style={{ marginTop: 20 }}>
+          <GoogleAuth onLogin={onLogin} />
+        </div>
+
         <p className={styles.text}>
           Don’t have an account?{" "}
           <Link to="/register" className={styles.link}>

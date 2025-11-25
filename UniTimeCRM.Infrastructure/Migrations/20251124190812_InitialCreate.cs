@@ -338,12 +338,22 @@ namespace UniTimeCRM.Infrastructure.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Day = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    Start = table.Column<TimeSpan>(type: "interval", nullable: false),
-                    End = table.Column<TimeSpan>(type: "interval", nullable: false),
+                    StartTime = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    EndTime = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Type = table.Column<int>(type: "integer", nullable: false),
+                    IsRecurring = table.Column<bool>(type: "boolean", nullable: false),
+                    RecurrencePattern = table.Column<int>(type: "integer", nullable: true),
+                    RecurrenceEndDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    GoogleCalendarEventId = table.Column<string>(type: "text", nullable: true),
+                    Notes = table.Column<string>(type: "text", nullable: true),
+                    OnlineLink = table.Column<string>(type: "text", nullable: true),
                     RoomId = table.Column<int>(type: "integer", nullable: false),
                     CourseId = table.Column<int>(type: "integer", nullable: false),
-                    GroupId = table.Column<int>(type: "integer", nullable: true)
+                    GroupId = table.Column<int>(type: "integer", nullable: true),
+                    InstructorId = table.Column<int>(type: "integer", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -359,6 +369,12 @@ namespace UniTimeCRM.Infrastructure.Migrations
                         column: x => x.GroupId,
                         principalTable: "Groups",
                         principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Schedules_Instructors_InstructorId",
+                        column: x => x.InstructorId,
+                        principalTable: "Instructors",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Schedules_Rooms_RoomId",
                         column: x => x.RoomId,
@@ -507,6 +523,11 @@ namespace UniTimeCRM.Infrastructure.Migrations
                 name: "IX_Schedules_GroupId",
                 table: "Schedules",
                 column: "GroupId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Schedules_InstructorId",
+                table: "Schedules",
+                column: "InstructorId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Schedules_RoomId",

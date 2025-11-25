@@ -35,7 +35,7 @@ export default function CoursesPage({ user }) {
         await Promise.all([
           API.get("/courses"),
           API.get("/department"),
-          API.get("/discipline"),
+          API.get("/disciplines"),
           API.get("/instructors"),
           API.get("/rooms"),
         ]);

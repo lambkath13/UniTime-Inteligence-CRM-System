@@ -21,7 +21,7 @@ namespace UniTimeCRM.Infrastructure.Services
 
         public async Task UpdateUserAsync(User user)
         {
-            _userRepository.Update(user);
+            await _userRepository.UpdateAsync(user);
             await _userRepository.SaveChangesAsync();
         }
 
@@ -30,7 +30,7 @@ namespace UniTimeCRM.Infrastructure.Services
             var user = await _userRepository.GetByIdAsync(id);
             if (user != null)
             {
-                _userRepository.Remove(user);
+                await _userRepository.DeleteAsync(user);
                 await _userRepository.SaveChangesAsync();
             }
         }

@@ -9,21 +9,32 @@ namespace UniTime.Controllers
     [ApiController]
     [Route("api/notifications")]
     [Authorize]
-    public class NotificationController : ControllerBase
+    public class NotificationsController : ControllerBase
     {
         private readonly INotificationService _service;
 
-        public NotificationController(INotificationService service)
+        public NotificationsController(INotificationService service)
         {
             _service = service;
         }
 
-        [HttpGet("unread")]
+        // GET /api/notifications - все непрочитанные текущего пользователя
+        [HttpGet]
         public async Task<IActionResult> GetUnread()
         {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userIdStr)) return Unauthorized();
+            
+            var userId = int.Parse(userIdStr);
             var unread = await _service.GetUnreadByUserAsync(userId);
             return Ok(unread);
+        }
+
+        // GET /api/notifications/unread - альтернативный роут (оставляем для совместимости)
+        [HttpGet("unread")]
+        public async Task<IActionResult> GetUnreadAlt()
+        {
+            return await GetUnread();
         }
 
         [HttpPost]

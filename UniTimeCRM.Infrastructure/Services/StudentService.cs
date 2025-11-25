@@ -16,12 +16,27 @@ namespace UniTimeCRM.Infrastructure.Services
         public async Task<Student?> GetByIdAsync(int id) => await _repo.GetByIdAsync(id);
         public async Task<IEnumerable<Student>> GetAllAsync() => await _repo.GetAllAsync();
         public async Task<IEnumerable<Student>> GetByGroupAsync(string groupName) => await _repo.GetStudentsByGroupAsync(groupName);
-        public async Task AddAsync(Student student) { await _repo.AddAsync(student); await _repo.SaveChangesAsync(); }
-        public async Task UpdateAsync(Student student) { _repo.Update(student); await _repo.SaveChangesAsync(); }
+        
+        public async Task AddAsync(Student student) 
+        { 
+            await _repo.AddAsync(student); 
+            await _repo.SaveChangesAsync(); 
+        }
+        
+        public async Task UpdateAsync(Student student) 
+        { 
+            await _repo.UpdateAsync(student); 
+            await _repo.SaveChangesAsync(); 
+        }
+        
         public async Task DeleteAsync(int id)
         {
             var s = await _repo.GetByIdAsync(id);
-            if (s != null) { _repo.Remove(s); await _repo.SaveChangesAsync(); }
+            if (s != null) 
+            { 
+                await _repo.DeleteAsync(s); 
+                await _repo.SaveChangesAsync(); 
+            }
         }
     }
 }

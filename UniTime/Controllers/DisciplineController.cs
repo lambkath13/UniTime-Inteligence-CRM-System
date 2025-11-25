@@ -6,13 +6,13 @@ using UniTimeCRM.Core.Models;
 namespace UniTime.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/disciplines")] // исправлено на disciplines (было descipline)
     [Authorize]
-    public class DisciplineController : ControllerBase
+    public class DisciplinesController : ControllerBase
     {
         private readonly IDisciplineService _service;
 
-        public DisciplineController(IDisciplineService service)
+        public DisciplinesController(IDisciplineService service)
         {
             _service = service;
         }
@@ -37,6 +37,23 @@ namespace UniTime.Controllers
         {
             await _service.AddAsync(discipline);
             return Ok(new { message = "Discipline added successfully" });
+        }
+
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Update(int id, [FromBody] Discipline discipline)
+        {
+            if (id != discipline.Id) return BadRequest();
+            await _service.UpdateAsync(discipline);
+            return Ok(new { message = "Discipline updated successfully" });
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            await _service.DeleteAsync(id);
+            return Ok(new { message = "Discipline deleted successfully" });
         }
     }
 }

@@ -6,7 +6,7 @@
   background: #eef2ff;
 }
 
-/* основная колонка с контентом */
+/* основная колонка */
 .main {
   flex: 1;
   display: flex;
@@ -95,12 +95,12 @@
   gap: 14px;
 }
 
-/* общий контент (для маршрутов кроме dashboard) */
+/* общий контент (страницы) */
 .content {
   padding: 20px 24px 32px;
 }
 
-/* РАДАР + TODAY OVERVIEW */
+/* РАДАР + Today overview */
 .dashboardRow {
   margin: 4px 24px 0;
   display: grid;
@@ -220,7 +220,7 @@
   background: rgba(15, 23, 42, 0.35);
 }
 
-/* блок индикатора загрузки преподов */
+/* индикатор загрузки */
 .utilBlock {
   margin-top: 10px;
   font-size: 12px;
@@ -260,7 +260,7 @@
   opacity: 0.9;
 }
 
-/* кнопки быстрых действий */
+/* быстрые действия */
 .quickActions {
   margin-top: 14px;
   display: grid;
@@ -283,7 +283,7 @@
   background: rgba(249, 250, 251, 0.25);
 }
 
-/* нижние инсайты */
+/* инсайты */
 .insightsRow {
   margin: 16px 24px 0;
   display: grid;
@@ -319,6 +319,198 @@
   color: #9ca3af;
 }
 
+/* ===== нижний блок: schedule + heatmap ===== */
+.scheduleRow {
+  margin: 18px 24px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 2fr);
+  gap: 16px;
+}
+
+.upcomingCard {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 16px 18px 18px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.09);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.upcomingHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.upcomingTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.upcomingSubtitle {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.upcomingEmpty {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.upcomingBody {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upcomingTagRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.upcomingTag {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4f46e5;
+  border: 1px solid rgba(79, 70, 229, 0.25);
+}
+
+.upcomingTime {
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.upcomingMain {
+  padding: 10px 11px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #eef2ff, #e0f2fe);
+}
+
+.upcomingCourse {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.upcomingMeta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #4b5563;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  font-size: 10px;
+}
+
+/* heatmap */
+.heatmapCard {
+  background: radial-gradient(circle at top left, #1e293b, #020617);
+  color: #e5e7eb;
+  border-radius: 22px;
+  padding: 16px 18px 18px;
+  box-shadow: 0 26px 60px rgba(15, 23, 42, 0.8);
+  display: flex;
+  flex-direction: column;
+}
+
+.heatmapHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.heatmapTitle {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.heatmapSubtitle {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.heatmapEmpty {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.heatmapBody {
+  margin-top: 12px;
+  font-size: 11px;
+}
+
+.heatmapDays {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.heatmapDays span {
+  text-align: center;
+  color: #9ca3af;
+}
+
+.heatmapGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.heatmapRow {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+}
+
+.heatmapWeekLabel {
+  text-align: center;
+  color: #9ca3af;
+}
+
+.heatmapCell {
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #4f46e5, #22c55e);
+  opacity: 0.1;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.heatmapCell:hover {
+  transform: translateY(-1px) scale(1.03);
+}
+
+.heatmapLegend {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #9ca3af;
+}
+
+.heatmapLegendBar {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #0f172a, #22c55e);
+}
+
 /* адаптивы */
 @media (max-width: 1024px) {
   .dashboardRow {
@@ -330,6 +522,10 @@
   }
 
   .insightsRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scheduleRow {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -355,7 +551,12 @@
     margin: 14px 14px 0;
   }
 
+  .scheduleRow {
+    margin: 14px 14px 0;
+  }
+
   .chartBody {
-    height: 210px;
+    min-height: 210px;
+    width: 100%;
   }
 }

@@ -4,9 +4,25 @@ namespace UniTimeCRM.Core.Interfaces
 {
     public interface IScheduleService
     {
-        Task<IEnumerable<Schedule>> GetScheduleByGroupAsync(int groupId);
-        Task<IEnumerable<Schedule>> GetScheduleByInstructorAsync(int instructorId);
-        Task AddScheduleAsync(Schedule schedule);
+        // CRUD Operations
+        Task<List<Schedule>> GetAllSchedulesAsync();
+        Task<Schedule?> GetScheduleByIdAsync(int id);
+        Task<List<Schedule>> GetScheduleByGroupAsync(int groupId);
+        Task<List<Schedule>> GetScheduleByInstructorAsync(int instructorId);
+        Task<List<Schedule>> GetScheduleByCourseAsync(int courseId);
+        Task<List<Schedule>> GetScheduleByDateRangeAsync(DateTime start, DateTime end);
+        
+        Task<Schedule> AddScheduleAsync(Schedule schedule);
+        Task<Schedule> UpdateScheduleAsync(Schedule schedule);
         Task DeleteScheduleAsync(int id);
+
+        // Conflict Checks
+        Task<bool> HasRoomConflictAsync(int roomId, DateTime start, DateTime end, int? excludeScheduleId = null);
+        Task<bool> HasInstructorConflictAsync(int instructorId, DateTime start, DateTime end, int? excludeScheduleId = null);
+
+        // Google Calendar Integration
+        Task<Schedule> SyncWithGoogleCalendarAsync(Schedule schedule, string accessToken);
+        Task<List<Schedule>> ImportFromGoogleCalendarAsync(string accessToken, DateTime start, DateTime end);
+        Task DeleteFromGoogleCalendarAsync(int scheduleId, string accessToken);
     }
 }

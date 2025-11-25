@@ -1,47 +1,80 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using UniTime.Models;
-using UniTimeCRM.Infrastructure.Data;
+using UniTimeCRM.Core.Interfaces;
 
 namespace UniTime.Controllers
 {
     [ApiController]
     [Route("api/groups")]
-    [Authorize] // общая авторизация для всех методов
+    [Authorize]
     public class GroupsController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IGroupService _service;
 
-        public GroupsController(AppDbContext context)
+        public GroupsController(IGroupService service)
         {
-            _context = context;
+            _service = service;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetGroups()
+        public async Task<IActionResult> GetAll()
         {
-            var items = await _context.Groups
-                .Select(g => new
-                {
-                    id = g.Id,
-                    name = g.Name,
-                    year = g.Year
-                })
-                .OrderBy(g => g.year)
-                .ThenBy(g => g.name)
-                .ToListAsync();
+            var groups = await _service.GetAllAsync();
+            return Ok(groups.Select(g => new
+            {
+                id = g.Id,
+                name = g.Name,
+                year = g.Year
+            }));
+        }
 
-            return Ok(items);
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var group = await _service.GetByIdAsync(id);
+            if (group == null) return NotFound();
+            return Ok(group);
+        }
+
+        [HttpGet("{id}/students")]
+        public async Task<IActionResult> GetWithStudents(int id)
+        {
+            var group = await _service.GetWithStudentsAsync(id);
+            if (group == null) return NotFound();
+            return Ok(group);
+        }
+
+        [HttpGet("year/{year}")]
+        public async Task<IActionResult> GetByYear(int year)
+        {
+            var groups = await _service.GetByYearAsync(year);
+            return Ok(groups);
         }
 
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> CreateGroup([FromBody] Group group)
+        public async Task<IActionResult> Create([FromBody] Group group)
         {
-            _context.Groups.Add(group);
-            await _context.SaveChangesAsync();
-            return Ok(group);
+            await _service.AddAsync(group);
+            return Ok(new { message = "Group created successfully", group });
+        }
+
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Update(int id, [FromBody] Group group)
+        {
+            if (id != group.Id) return BadRequest();
+            await _service.UpdateAsync(group);
+            return Ok(new { message = "Group updated successfully" });
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            await _service.DeleteAsync(id);
+            return Ok(new { message = "Group deleted successfully" });
         }
     }
 }

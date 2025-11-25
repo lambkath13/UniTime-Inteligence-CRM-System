@@ -1,18 +1,12 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using UniTimeCRM.Core.Interfaces;
-using UniTimeCRM.Core.Services;
-using UniTimeCRM.Infrastructure.Services;
-using IJwtService = UniTimeCRM.Core.Services.IJwtService;
 using UniTimeCRM.Infrastructure.DependencyInjection;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
-// здесь БД НЕ настраиваем — всё в AddInfrastructure
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddScoped<IJwtService, JwtService>();
-builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -24,7 +18,8 @@ builder.Services.AddCors(options =>
         policy => policy
             .WithOrigins("http://localhost:5173")
             .AllowAnyHeader()
-            .AllowAnyMethod());
+            .AllowAnyMethod()
+            .AllowCredentials());
 });
 
 // JWT Auth
@@ -67,6 +62,19 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowFrontend");
+app.Use(async (context, next) =>
+{
+    // Проверяем, что заголовок ещё не установлен
+    if (!context.Response.Headers.ContainsKey("Cross-Origin-Opener-Policy"))
+    {
+        context.Response.Headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups";
+    }
+    if (!context.Response.Headers.ContainsKey("Cross-Origin-Embedder-Policy"))
+    {
+        context.Response.Headers["Cross-Origin-Embedder-Policy"] = "unsafe-none";
+    }
+    await next();
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

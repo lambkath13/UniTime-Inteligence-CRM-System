@@ -13,35 +13,27 @@ export default function AgentWidget({ user }) {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const toggleOpen = () => {
-    setIsOpen((prev) => !prev);
-  };
+  // Toggle chat open/close
+  const toggleOpen = () => setIsOpen((v) => !v);
 
+  // Sending messages
   const handleSend = async (e) => {
     e.preventDefault();
-    const trimmed = input.trim();
-    if (!trimmed || isLoading) return;
-
-    setMessages((prev) => [...prev, { from: "user", text: trimmed }]);
+    if (!input.trim() || isLoading) return;
+    setMessages((prev) => [...prev, { from: "user", text: input.trim() }]);
     setInput("");
     setIsLoading(true);
 
     try {
-      const res = await API.post("/agent/ask", { question: trimmed });
-      const answer = res.data?.answer || "Unable to receive response. 😔";
-
+      const res = await API.post("/agent/ask", { question: input.trim() });
       setMessages((prev) => [
         ...prev,
-        { from: "bot", text: answer },
+        { from: "bot", text: res.data?.answer || "Unable to receive response. 😔" },
       ]);
-    } catch (err) {
-      console.error(err);
+    } catch {
       setMessages((prev) => [
         ...prev,
-        {
-          from: "bot",
-          text: "There was an error accessing the bot. Please try again later.",
-        },
+        { from: "bot", text: "There was an error accessing the bot. Please try again later." },
       ]);
     } finally {
       setIsLoading(false);
@@ -50,65 +42,70 @@ export default function AgentWidget({ user }) {
 
   return (
     <>
-      {/* Кнопка запуска бота */}
-      <button
-        type="button"
-        className={styles.launcher}
+      {/* Красивая кнопка запуска */}
+<button
+  type="button"
+  className={`${styles.launcher} ${isOpen ? styles.launcherOpen : ""}`}
+  onClick={toggleOpen}
+  aria-label={isOpen ? "Close UniTime ChatBot" : "Open UniTime ChatBot"}
+>
+  <span className={styles.launcherText}>
+    {isOpen ? "×" : "ChatBot"}
+  </span>
+</button>
+
+      {/* Окно чата с плавной анимацией */}
+      <div
+        className={`${styles.overlay} ${isOpen ? styles.show : ""}`}
         onClick={toggleOpen}
-      >
-        {isOpen ? "×" : "ChatBot"}
-      </button>
-
-      {/* Окно чата */}
-      {isOpen && (
-        <div className={styles.chatWindow}>
-          <div className={styles.header}>
-            <span>UniTime ChatBot</span>
-            <button
-              type="button"
-              className={styles.closeBtn}
-              onClick={toggleOpen}
-            >
-              ×
-            </button>
-          </div>
-
-          <div className={styles.chatBody}>
-            {messages.map((m, idx) => (
-              <div
-                key={idx}
-                className={`${styles.message} ${
-                  m.from === "user" ? styles.user : styles.bot
-                }`}
-              >
-                <div className={styles.messageBubble}>{m.text}</div>
-              </div>
-            ))}
-            {isLoading && (
-              <div className={`${styles.message} ${styles.bot}`}>
-                <div className={styles.messageBubble}>writing an answer…</div>
-              </div>
-            )}
-          </div>
-
-          <form className={styles.form} onSubmit={handleSend}>
-            <input
-              type="text"
-              className={styles.input}
-              placeholder="Ask a question…"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-            />
-            <button
-              type="submit"
-              className={styles.sendBtn}
-              disabled={isLoading || !input.trim()}
-            >
-              ➤
-            </button>
-          </form>
+        aria-hidden="true"
+      />
+      <div className={`${styles.chatWindow} ${isOpen ? styles.open : ""}`}>
+        <div className={styles.header}>
+          <span>UniTime ChatBot</span>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={toggleOpen}
+            aria-label="Close ChatBot"
+          >
+            ×
+          </button>
         </div>
-      )}
+        <div className={styles.chatBody}>
+          {messages.map((m, idx) => (
+            <div
+              key={idx}
+              className={`${styles.message} ${m.from === "user" ? styles.user : styles.bot}`}
+            >
+              <div className={styles.messageBubble}>{m.text}</div>
+            </div>
+          ))}
+          {isLoading && (
+            <div className={`${styles.message} ${styles.bot}`}>
+              <div className={styles.messageBubble}>writing an answer…</div>
+            </div>
+          )}
+        </div>
+        <form className={styles.form} onSubmit={handleSend}>
+          <input
+            type="text"
+            className={styles.input}
+            placeholder="Ask a question…"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            autoComplete="off"
+          />
+          <button
+            type="submit"
+            className={styles.sendBtn}
+            disabled={isLoading || !input.trim()}
+            aria-label="Send"
+          >
+            ➤
+          </button>
+        </form>
+      </div>
     </>
   );
 }

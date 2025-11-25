@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace UniTime.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/user")]
 public class UsersController : ControllerBase
 {
     private readonly AppDbContext _context;

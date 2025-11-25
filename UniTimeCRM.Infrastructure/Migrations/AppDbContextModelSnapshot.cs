@@ -145,26 +145,58 @@ namespace UniTimeCRM.Infrastructure.Migrations
                     b.Property<int>("CourseId")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("Day")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<TimeSpan>("End")
-                        .HasColumnType("interval");
+                    b.Property<DateTime>("EndTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("GoogleCalendarEventId")
+                        .HasColumnType("text");
 
                     b.Property<int?>("GroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InstructorId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsRecurring")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<string>("OnlineLink")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("RecurrenceEndDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("RecurrencePattern")
                         .HasColumnType("integer");
 
                     b.Property<int>("RoomId")
                         .HasColumnType("integer");
 
-                    b.Property<TimeSpan>("Start")
-                        .HasColumnType("interval");
+                    b.Property<DateTime>("StartTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CourseId");
 
                     b.HasIndex("GroupId");
+
+                    b.HasIndex("InstructorId");
 
                     b.HasIndex("RoomId");
 
@@ -580,6 +612,12 @@ namespace UniTimeCRM.Infrastructure.Migrations
                         .WithMany("Schedules")
                         .HasForeignKey("GroupId");
 
+                    b.HasOne("UniTimeCRM.Core.Models.Instructor", "Instructor")
+                        .WithMany()
+                        .HasForeignKey("InstructorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("UniTime.Models.Room", "Room")
                         .WithMany("Schedules")
                         .HasForeignKey("RoomId")
@@ -589,6 +627,8 @@ namespace UniTimeCRM.Infrastructure.Migrations
                     b.Navigation("Course");
 
                     b.Navigation("Group");
+
+                    b.Navigation("Instructor");
 
                     b.Navigation("Room");
                 });

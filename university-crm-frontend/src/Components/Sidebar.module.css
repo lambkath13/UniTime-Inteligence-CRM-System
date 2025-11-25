@@ -102,20 +102,12 @@
   font-size: 15px;
 }
 
-/* Для десктопа */
 @media (min-width: 1024px) {
-  .toggle {
-    display: none;
-  }
-
   .sidebar {
-    transform: none !important;
-    opacity: 1 !important;
-    position: relative;
+    width: 260px;
   }
 }
 
-/* Адаптив */
 @media (max-width: 768px) {
   .sidebar {
     width: 220px;
@@ -124,3 +116,4 @@
     font-size: 14px;
   }
 }
+

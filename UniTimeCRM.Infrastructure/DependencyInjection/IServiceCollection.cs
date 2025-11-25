@@ -42,6 +42,7 @@ namespace UniTimeCRM.Infrastructure.DependencyInjection
             services.AddScoped<IDepartmentRepository, DepartmentRepository>();
             services.AddScoped<IDisciplineRepository, DisciplineRepository>();
             services.AddScoped<IFaqRepository, FaqRepository>();
+            services.AddScoped<IGroupRepository, GroupRepository>();
 
             // --- Services (Application Layer) ---
             services.AddScoped<IAuthService, AuthService>();
@@ -57,6 +58,7 @@ namespace UniTimeCRM.Infrastructure.DependencyInjection
             services.AddScoped<IDisciplineService, DisciplineService>();
             services.AddScoped<IReportService, ReportService>();
             services.AddScoped<IAgentService, AgentService>();
+            services.AddScoped<IGroupService, GroupService>();
 
             // --- Auth & Security ---
             services.AddScoped<IJwtService, JwtService>();

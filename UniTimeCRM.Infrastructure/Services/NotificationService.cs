@@ -28,7 +28,7 @@ namespace UniTimeCRM.Infrastructure.Services
             if (n != null)
             {
                 n.IsRead = true;
-                _repo.Update(n);
+                await _repo.UpdateAsync(n);
                 await _repo.SaveChangesAsync();
             }
         }

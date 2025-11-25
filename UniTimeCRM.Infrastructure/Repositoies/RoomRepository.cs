@@ -2,8 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using UniTime.Models;
 using UniTimeCRM.Core.RepositoryInterface;
 using UniTimeCRM.Infrastructure.Data;
+using UniTimeCRM.Infrastructure.Repositoies;
 
-namespace UniTimeCRM.Infrastructure.Repositoies
+namespace UniTimeCRM.Infrastructure.Repositories
 {
     public class RoomRepository : BaseRepository<Room>, IRoomRepository
     {
@@ -11,12 +12,19 @@ namespace UniTimeCRM.Infrastructure.Repositoies
 
         public async Task<IEnumerable<Room>> GetAvailableRoomsAsync(DateTime day, TimeSpan start, TimeSpan end)
         {
-            return await _context.Rooms
-                .Include(r => r.Schedules)
-                .Where(r => r.IsAvailable && !r.Schedules!
-                    .Any(s => s.Day == day && 
-                              ((s.Start <= start && s.End > start) ||
-                               (s.Start < end && s.End >= end))))
+            var startDateTime = day.Date.Add(start);
+            var endDateTime = day.Date.Add(end);
+
+            var occupiedRoomIds = await _context.Schedules
+                .Where(s => s.StartTime.Date == day.Date &&
+                           s.StartTime.TimeOfDay < end &&
+                           s.EndTime.TimeOfDay > start)
+                .Select(s => s.RoomId)
+                .Distinct()
+                .ToListAsync();
+
+            return await _dbSet
+                .Where(r => !occupiedRoomIds.Contains(r.Id))
                 .ToListAsync();
         }
     }

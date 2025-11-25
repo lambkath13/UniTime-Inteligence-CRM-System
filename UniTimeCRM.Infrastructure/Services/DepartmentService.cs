@@ -14,8 +14,8 @@ namespace UniTimeCRM.Infrastructure.Services
             _repo = repo;
         }
 
-        public Task<IEnumerable<Department>> GetAllAsync() =>
-            _repo.GetAllAsync();
+        public async Task<IEnumerable<Department>> GetAllAsync() =>
+            await _repo.GetAllAsync();
 
         public async Task<IEnumerable<Department>> GetByFacultyAsync(int facultyId) =>
             await _repo.GetByFacultyAsync(facultyId);
@@ -28,14 +28,18 @@ namespace UniTimeCRM.Infrastructure.Services
 
         public async Task UpdateAsync(Department department)
         {
-            _repo.Update(department);
+            await _repo.UpdateAsync(department);
             await _repo.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(int id)
         {
             var d = await _repo.GetByIdAsync(id);
-            if (d != null) { _repo.Remove(d); await _repo.SaveChangesAsync(); }
+            if (d != null) 
+            { 
+                await _repo.DeleteAsync(d); 
+                await _repo.SaveChangesAsync(); 
+            }
         }
     }
 }

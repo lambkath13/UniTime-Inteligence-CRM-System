@@ -5,8 +5,11 @@ namespace UniTimeCRM.Core.Interfaces
 {
     public interface IDisciplineService
     {
+        Task<IEnumerable<Discipline>> GetAllAsync();
+        Task<Discipline?> GetByIdAsync(int id);
         Task<Discipline?> GetWithCoursesAsync(int id);
         Task AddAsync(Discipline discipline);
-        Task<IEnumerable<Discipline>> GetAllAsync();
+        Task UpdateAsync(Discipline discipline);
+        Task DeleteAsync(int id);
     }
 }

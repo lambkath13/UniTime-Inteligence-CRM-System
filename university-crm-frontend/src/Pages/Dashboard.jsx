@@ -22,6 +22,7 @@ export default function Dashboard({ onLogout, user, children }) {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // ====== основные цифры ======
   const [stats, setStats] = useState({
     students: 0,
     courses: 0,
@@ -37,14 +38,24 @@ export default function Dashboard({ onLogout, user, children }) {
     studentsPerRoom: 0,
   });
 
+  // ====== данные для schedule-блока ======
+  const [upcomingLesson, setUpcomingLesson] = useState(null);
+  const [scheduleHeatmap, setScheduleHeatmap] = useState([]);
+
   const isAdmin = user?.role === "Admin";
   const isDashboardRoute =
     location.pathname === "/" || location.pathname === "/dashboard";
 
+  // --- загрузка базовой статистики ---
   useEffect(() => {
-    if (!user) return;
-    if (!isAdmin) return;
+    if (!user || !isAdmin) return;
     loadStats();
+  }, [user, isAdmin]);
+
+  // --- загрузка расписания для нижних блоков ---
+  useEffect(() => {
+    if (!user || !isAdmin) return;
+    loadScheduleOverview();
   }, [user, isAdmin]);
 
   const loadStats = async () => {
@@ -102,6 +113,7 @@ export default function Dashboard({ onLogout, user, children }) {
             : 0,
       });
 
+      // данные для радара "Courses by department"
       const deptMap = {};
       coursesArr.forEach((c) => {
         const depName =
@@ -122,10 +134,101 @@ export default function Dashboard({ onLogout, user, children }) {
     }
   };
 
+  // ---- загрузка /schedule для будущего и heatmap ----
+  const loadScheduleOverview = async () => {
+    try {
+      const res = await API.get("/schedule");
+      const items = res.data || [];
+      if (!items.length) {
+        setUpcomingLesson(null);
+        setScheduleHeatmap([]);
+        return;
+      }
+
+      // --- находим ближайшее занятие от "сейчас" ---
+      const now = new Date();
+      let best = null;
+
+      const normalizeDate = (item) => {
+        const dayRaw = item.day || item.Day;
+        if (!dayRaw) return null;
+        const d = new Date(dayRaw);
+        if (Number.isNaN(d.getTime())) return null;
+
+        const startRaw = item.start || item.Start;
+        if (startRaw) {
+          const [h, m] = startRaw.toString().split(":");
+          d.setHours(Number(h) || 0, Number(m) || 0, 0, 0);
+        } else {
+          d.setHours(8, 0, 0, 0);
+        }
+        return d;
+      };
+
+      items.forEach((s) => {
+        const dt = normalizeDate(s);
+        if (!dt) return;
+        if (dt >= now && (!best || dt < best._date)) {
+          best = { ...s, _date: dt };
+        }
+      });
+
+      setUpcomingLesson(best);
+
+      // --- heatmap за последние 4 недели ---
+      const weeks = Array.from({ length: 4 }, (_, i) => ({
+        label: `W${4 - i}`,
+        counts: Array(7).fill(0),
+      }));
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const msPerDay = 24 * 60 * 60 * 1000;
+
+      items.forEach((s) => {
+        const dayRaw = s.day || s.Day;
+        if (!dayRaw) return;
+        const d = new Date(dayRaw);
+        if (Number.isNaN(d.getTime())) return;
+
+        const dayOnly = new Date(
+          d.getFullYear(),
+          d.getMonth(),
+          d.getDate()
+        );
+        const diffDays = Math.floor(
+          (today.getTime() - dayOnly.getTime()) / msPerDay
+        );
+        if (diffDays < 0 || diffDays >= 28) return;
+
+        const pastWeekIndex = Math.floor(diffDays / 7); // 0 = эта неделя
+        const arrIndex = 3 - pastWeekIndex; // W4 = самая старая, W1 = текущая
+        const dayOfWeek = (dayOnly.getDay() + 6) % 7; // Mon=0..Sun=6
+        weeks[arrIndex].counts[dayOfWeek] += 1;
+      });
+
+      const maxCount = Math.max(
+        1,
+        ...weeks.flatMap((w) => w.counts)
+      );
+
+      const normalized = weeks.map((w) => ({
+        label: w.label,
+        cells: w.counts.map((c) => (maxCount ? c / maxCount : 0)),
+      }));
+
+      setScheduleHeatmap(normalized);
+    } catch (e) {
+      console.error("Error loading schedule overview:", e);
+      setUpcomingLesson(null);
+      setScheduleHeatmap([]);
+    }
+  };
+
   const formatValue = (value) =>
     loadingStats ? "…" : value.toString();
 
-  // процент загрузки преподов (примерная цель 20 студентов на препода)
+  // процент загрузки преподавателей (цель ~20 студентов)
   const instructorLoadPct = ratios.studentsPerInstructor
     ? Math.max(
         0,
@@ -135,6 +238,37 @@ export default function Dashboard({ onLogout, user, children }) {
         )
       )
     : 0;
+
+  const formatUpcomingDateLabel = (lesson) => {
+    if (!lesson?._date) return "Soon";
+    const d = new Date(lesson._date);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const justDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const diff =
+      (justDate.getTime() - today.getTime()) /
+      (24 * 60 * 60 * 1000);
+
+    if (diff === 0) return "Today";
+    if (diff === 1) return "Tomorrow";
+
+    const weekday = d.toLocaleDateString(undefined, {
+      weekday: "short",
+    });
+    const dateStr = d.toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+    });
+    return `${weekday}, ${dateStr}`;
+  };
+
+  const formatLessonTime = (lesson) => {
+    const start = lesson?.start || lesson?.Start;
+    const end = lesson?.end || lesson?.End;
+    if (!start && !end) return "";
+    if (!end) return start;
+    return `${start} – ${end}`;
+  };
 
   return (
     <div className={styles.container}>
@@ -167,7 +301,7 @@ export default function Dashboard({ onLogout, user, children }) {
           </div>
         </nav>
 
-        {/* КРАСИВЫЙ ДАШБОРД — только на / или /dashboard */}
+        {/* КРАСИВЫЙ ДАШБОРД — только для Admin на / или /dashboard */}
         {isAdmin && isDashboardRoute && (
           <>
             {/* Верхние карточки */}
@@ -203,7 +337,8 @@ export default function Dashboard({ onLogout, user, children }) {
                       Courses by department
                     </h2>
                     <p className={styles.chartSubtitle}>
-                      How your curriculum is distributed across faculties.
+                      How your curriculum is distributed across
+                      faculties.
                     </p>
                   </div>
                   <span className={styles.chartBadge}>
@@ -213,24 +348,25 @@ export default function Dashboard({ onLogout, user, children }) {
 
                 {coursesByDept.length === 0 ? (
                   <div className={styles.chartEmpty}>
-                    No courses yet — create a course to see distribution
-                    by department.
+                    No courses yet — create a course to see
+                    distribution by department.
                   </div>
                 ) : (
                   <div className={styles.chartBody}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <RadarChart data={coursesByDept}>
-                        <PolarGrid />
-                        <PolarAngleAxis dataKey="name" />
-                        <PolarRadiusAxis angle={45} />
-                        <Radar
-                          dataKey="value"
-                          stroke="#4f46e5"
-                          fill="#818cf8"
-                          fillOpacity={0.55}
-                        />
-                      </RadarChart>
-                    </ResponsiveContainer>
+<ResponsiveContainer width="100%" height={210}>
+  <RadarChart data={coursesByDept}>
+    <PolarGrid />
+    <PolarAngleAxis dataKey="name" />
+    <PolarRadiusAxis angle={45} />
+    <Radar
+      dataKey="value"
+      stroke="#4f46e5"
+      fill="#818cf8"
+      fillOpacity={0.55}
+    />
+  </RadarChart>
+</ResponsiveContainer>
+
                   </div>
                 )}
               </section>
@@ -279,7 +415,7 @@ export default function Dashboard({ onLogout, user, children }) {
                       : "Instructor load looks balanced. Great job keeping schedules healthy."}
                   </div>
 
-                  {/* Новый интересный блок — индикатор загрузки преподов */}
+                  {/* Индикатор загрузки преподов */}
                   <div className={styles.utilBlock}>
                     <div className={styles.utilHeader}>
                       <span>Instructor workload</span>
@@ -338,7 +474,7 @@ export default function Dashboard({ onLogout, user, children }) {
               </section>
             </div>
 
-            {/* Нижние инсайты */}
+            {/* Инсайты */}
             <div className={styles.insightsRow}>
               <div className={styles.insightCard}>
                 <h3>Capacity snapshot</h3>
@@ -361,7 +497,8 @@ export default function Dashboard({ onLogout, user, children }) {
                   departments with courses.
                 </p>
                 <span className={styles.insightNote}>
-                  Aim for a balanced number of courses per department.
+                  Aim for a balanced number of courses per
+                  department.
                 </span>
               </div>
 
@@ -377,6 +514,123 @@ export default function Dashboard({ onLogout, user, children }) {
                 </span>
               </div>
             </div>
+
+            {/* НОВЫЙ НИЖНИЙ БЛОК: ближайшее занятие + heatmap */}
+            <section className={styles.scheduleRow}>
+              {/* Upcoming schedule */}
+              <div className={styles.upcomingCard}>
+                <div className={styles.upcomingHeader}>
+                  <div>
+                    <h3 className={styles.upcomingTitle}>
+                      Upcoming schedule
+                    </h3>
+                    <p className={styles.upcomingSubtitle}>
+                      What’s happening in the next few days.
+                    </p>
+                  </div>
+                </div>
+
+                {!upcomingLesson ? (
+                  <div className={styles.upcomingEmpty}>
+                    No upcoming classes in the schedule.
+                  </div>
+                ) : (
+                  <div className={styles.upcomingBody}>
+                    <div className={styles.upcomingTagRow}>
+                      <span className={styles.upcomingTag}>
+                        {formatUpcomingDateLabel(upcomingLesson)}
+                      </span>
+                      <span className={styles.upcomingTime}>
+                        {formatLessonTime(upcomingLesson)}
+                      </span>
+                    </div>
+                    <div className={styles.upcomingMain}>
+                      <div className={styles.upcomingCourse}>
+                        {upcomingLesson.course?.name ||
+                          upcomingLesson.Course?.Name ||
+                          "Course"}
+                      </div>
+                      <div className={styles.upcomingMeta}>
+                        <span>
+                          {upcomingLesson.group?.name ||
+                            upcomingLesson.Group?.Name ||
+                            "General group"}
+                        </span>
+                        <span className={styles.dot}>•</span>
+                        <span>
+                          {upcomingLesson.room?.name ||
+                            upcomingLesson.Room?.Name ||
+                            "Room"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Heatmap */}
+              <div className={styles.heatmapCard}>
+                <div className={styles.heatmapHeader}>
+                  <div>
+                    <h3 className={styles.heatmapTitle}>
+                      Weekly activity heatmap
+                    </h3>
+                    <p className={styles.heatmapSubtitle}>
+                      How busy your schedule was across the last 4
+                      weeks.
+                    </p>
+                  </div>
+                </div>
+
+                {scheduleHeatmap.length === 0 ? (
+                  <div className={styles.heatmapEmpty}>
+                    Not enough data yet. Once you add more lessons to
+                    the schedule, this heatmap will light up.
+                  </div>
+                ) : (
+                  <div className={styles.heatmapBody}>
+                    <div className={styles.heatmapDays}>
+                      <span></span>
+                      <span>Mon</span>
+                      <span>Tue</span>
+                      <span>Wed</span>
+                      <span>Thu</span>
+                      <span>Fri</span>
+                      <span>Sat</span>
+                      <span>Sun</span>
+                    </div>
+                    <div className={styles.heatmapGrid}>
+                      {scheduleHeatmap.map((week) => (
+                        <div
+                          key={week.label}
+                          className={styles.heatmapRow}
+                        >
+                          <span
+                            className={styles.heatmapWeekLabel}
+                          >
+                            {week.label}
+                          </span>
+                          {week.cells.map((val, di) => (
+                            <div
+                              key={di}
+                              className={styles.heatmapCell}
+                              style={{
+                                opacity: 0.1 + val * 0.9,
+                              }}
+                            />
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                    <div className={styles.heatmapLegend}>
+                      <span>Less busy</span>
+                      <div className={styles.heatmapLegendBar} />
+                      <span>More busy</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
           </>
         )}
 
