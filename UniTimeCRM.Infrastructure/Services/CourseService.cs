@@ -18,17 +18,67 @@ namespace UniTimeCRM.Infrastructure.Services
             _context = context;
         }
 
-        public async Task<IEnumerable<Course>> GetAllCoursesAsync()
+        // ===== Маппер сущность -> DTO =====
+
+        private static CourseListDto MapToDto(Course c)
         {
-            return await _courseRepository.GetCoursesWithDetailsAsync();
+            var instructors = c.UserCourses
+                .Where(uc => uc.RoleInCourse == "Instructor")
+                .Select(uc => uc.User)
+                .Where(u => u != null)
+                .Select(u => new CourseInstructorDto
+                {
+                    UserId = u!.Id,
+                    FullName = u.FullName,
+                    Email = u.Email
+                })
+                .Distinct()
+                .ToList();
+
+            var rooms = c.Schedules
+                .Where(s => s.Room != null)
+                .Select(s => s.Room!)
+                .GroupBy(r => r.Id)
+                .Select(g => g.First())
+                .Select(r => new CourseRoomDto
+                {
+                    RoomId = r.Id,
+                    Name = r.Name,
+                    Capacity = r.Capacity
+                })
+                .ToList();
+
+            return new CourseListDto
+            {
+                Id = c.Id,
+                Name = c.Name,
+                Description = c.Description,
+                DepartmentId = c.DepartmentId,
+                DisciplineId = c.DisciplineId,
+                DepartmentName = c.Department?.Name ?? string.Empty,
+                DisciplineName = c.Discipline?.Name ?? string.Empty,
+                Instructors = instructors,
+                Rooms = rooms
+            };
         }
 
-        public async Task<Course?> GetCourseByIdAsync(int id)
+        // ===== READ =====
+
+        public async Task<List<CourseListDto>> GetAllCoursesAsync()
         {
-            return await _courseRepository.GetCourseWithSchedulesAsync(id);
+            var courses = await _courseRepository.GetAllAsync(); // с Include в репозитории
+            return courses.Select(MapToDto).ToList();
         }
 
-        public async Task<Course> CreateCourseAsync(CreateCourseDto dto)
+        public async Task<CourseListDto?> GetCourseByIdAsync(int id)
+        {
+            var course = await _courseRepository.GetCourseWithSchedulesAsync(id);
+            return course == null ? null : MapToDto(course);
+        }
+
+        // ===== WRITE =====
+
+        public async Task<CourseListDto> CreateCourseAsync(CreateCourseDto dto)
         {
             var course = new Course
             {
@@ -41,7 +91,7 @@ namespace UniTimeCRM.Infrastructure.Services
             await _courseRepository.AddAsync(course);
             await _courseRepository.SaveChangesAsync();
 
-            // Привязываем инструктора
+            // Привязка преподавателя
             var userCourse = new UserCourse
             {
                 UserId = dto.InstructorId,
@@ -50,7 +100,7 @@ namespace UniTimeCRM.Infrastructure.Services
             };
             _context.UserCourses.Add(userCourse);
 
-            // Создаём расписание
+            // Базовое расписание с комнатой
             var schedule = new Schedule
             {
                 CourseId = course.Id,
@@ -65,12 +115,13 @@ namespace UniTimeCRM.Infrastructure.Services
 
             await _context.SaveChangesAsync();
 
-            return course;
+            var full = await _courseRepository.GetCourseWithSchedulesAsync(course.Id) ?? course;
+            return MapToDto(full);
         }
 
-        public async Task<Course> UpdateCourseAsync(int id, UpdateCourseDto dto)
+        public async Task<CourseListDto> UpdateCourseAsync(int id, UpdateCourseDto dto)
         {
-            var course = await _courseRepository.GetByIdAsync(id);
+            var course = await _courseRepository.GetCourseWithSchedulesAsync(id);
             if (course == null)
                 throw new KeyNotFoundException($"Course with ID {id} not found");
 
@@ -80,9 +131,51 @@ namespace UniTimeCRM.Infrastructure.Services
             course.DisciplineId = dto.DisciplineId;
 
             await _courseRepository.UpdateAsync(course);
-            await _courseRepository.SaveChangesAsync();
 
-            return course;
+            // Обновляем связь с инструктором
+            var existingInstructorUC = await _context.UserCourses
+                .FirstOrDefaultAsync(uc => uc.CourseId == id && uc.RoleInCourse == "Instructor");
+
+            if (existingInstructorUC != null)
+            {
+                existingInstructorUC.UserId = dto.InstructorId;
+            }
+            else
+            {
+                _context.UserCourses.Add(new UserCourse
+                {
+                    CourseId = id,
+                    UserId = dto.InstructorId,
+                    RoleInCourse = "Instructor"
+                });
+            }
+
+            // Обновляем/создаём расписание с комнатой
+            var existingSchedule = course.Schedules.FirstOrDefault();
+            if (existingSchedule != null)
+            {
+                existingSchedule.RoomId = dto.RoomId;
+                existingSchedule.InstructorId = dto.InstructorId;
+                existingSchedule.UpdatedAt = DateTime.UtcNow;
+            }
+            else
+            {
+                _context.Schedules.Add(new Schedule
+                {
+                    CourseId = id,
+                    RoomId = dto.RoomId,
+                    InstructorId = dto.InstructorId,
+                    StartTime = DateTime.Today.AddHours(9),
+                    EndTime = DateTime.Today.AddHours(10.5),
+                    Type = LessonType.Lecture,
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+
+            await _context.SaveChangesAsync();
+
+            var full = await _courseRepository.GetCourseWithSchedulesAsync(id) ?? course;
+            return MapToDto(full);
         }
 
         public async Task DeleteCourseAsync(int id)

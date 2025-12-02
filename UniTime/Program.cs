@@ -1,8 +1,8 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using UniTimeCRM.Infrastructure.DependencyInjection;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,7 +37,6 @@ builder.Services
 
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            // НЕ валидируем issuer/audience – нам они сейчас не нужны
             ValidateIssuer = false,
             ValidateAudience = false,
 
@@ -64,7 +63,6 @@ if (app.Environment.IsDevelopment())
 app.UseCors("AllowFrontend");
 app.Use(async (context, next) =>
 {
-    // Проверяем, что заголовок ещё не установлен
     if (!context.Response.Headers.ContainsKey("Cross-Origin-Opener-Policy"))
     {
         context.Response.Headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups";

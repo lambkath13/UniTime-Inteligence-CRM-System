@@ -14,6 +14,7 @@ import RoomPage from "./Pages/RoomPage";
 import GradebookPage from "./Pages/GradebookPage";
 import AnalyticsPage from "./Pages/AnalyticsPage";
 import NotificationsPage from "./Pages/Notificationspage";
+import GroupSchedulePage from "./Pages/GroupSchedulePage";
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
@@ -63,6 +64,10 @@ export default function App() {
         <Routes>
           <Route path="/courses" element={<CoursePage user={user} />} />
           <Route path="/schedule" element={<SchedulePage user={user} />} />
+          <Route
+            path="/group-schedule"
+            element={<GroupSchedulePage user={user} />}
+          />
           <Route path="/students" element={<StudentsPage user={user} />} />
           <Route path="/instructors" element={<InstructorPage user={user} />} />
           <Route path="/rooms" element={<RoomPage user={user} />} />

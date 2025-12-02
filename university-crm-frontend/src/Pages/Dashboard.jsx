@@ -114,14 +114,11 @@ export default function Dashboard({ onLogout, user, children }) {
       });
 
       // данные для радара "Courses by department"
-      const deptMap = {};
-      coursesArr.forEach((c) => {
-        const depName =
-          c.department?.name ||
-          c.Department?.Name ||
-          "No department";
-        deptMap[depName] = (deptMap[depName] || 0) + 1;
-      });
+const deptMap = {};
+coursesArr.forEach((c) => {
+  const depName = c.departmentName || "No department";
+  deptMap[depName] = (deptMap[depName] || 0) + 1;
+});
 
       const radarData = Object.entries(deptMap).map(
         ([name, value]) => ({ name, value })

@@ -8,9 +8,8 @@ public class Department
     public string Name { get; set; } = string.Empty;
 
     public int FacultyId { get; set; }
-    public Faculty Faculty { get; set; } = null!;   // required
+    public Faculty Faculty { get; set; } = null!;
 
-    // --- Relations ---
     public ICollection<Course> Courses { get; set; } = new List<Course>();
     public ICollection<Group> Groups { get; set; } = new List<Group>();
     public ICollection<Instructor> Instructors { get; set; } = new List<Instructor>();

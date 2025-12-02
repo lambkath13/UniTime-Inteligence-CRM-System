@@ -1,19 +1,21 @@
 using UniTime.Models;
+using UniTimeCRM.Core.Dto;
 
 namespace UniTimeCRM.Core.Interfaces
 {
     public interface IScheduleService
     {
         // CRUD Operations
-        Task<List<Schedule>> GetAllSchedulesAsync();
+       Task<List<ScheduleListItemDto>> GetScheduleListByGroupAsync(int groupId);
+        Task<List<ScheduleListItemDto>> GetAllSchedulesForListAsync();
         Task<Schedule?> GetScheduleByIdAsync(int id);
         Task<List<Schedule>> GetScheduleByGroupAsync(int groupId);
         Task<List<Schedule>> GetScheduleByInstructorAsync(int instructorId);
         Task<List<Schedule>> GetScheduleByCourseAsync(int courseId);
         Task<List<Schedule>> GetScheduleByDateRangeAsync(DateTime start, DateTime end);
         
-        Task<Schedule> AddScheduleAsync(Schedule schedule);
-        Task<Schedule> UpdateScheduleAsync(Schedule schedule);
+        Task<Schedule> AddScheduleAsync(ScheduleDto dto);
+        Task<Schedule> UpdateScheduleAsync(ScheduleDto dto);
         Task DeleteScheduleAsync(int id);
 
         // Conflict Checks

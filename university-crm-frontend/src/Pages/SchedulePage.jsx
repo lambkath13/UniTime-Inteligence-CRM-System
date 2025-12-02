@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import API from "../Api/Api";
 import styles from "./SchedulePage.module.css";
+import ScheduleCalendar from "../Components/ScheduleCalendar";
 
 export default function SchedulePage({ user }) {
   const [schedule, setSchedule] = useState([]);
-  const [view, setView] = useState("week"); // week | month
+  const googleAccessToken = window.localStorage.getItem("google_access_token");
+  const navigate = useNavigate();
 
   const loadSchedule = async () => {
     try {
@@ -20,91 +23,92 @@ export default function SchedulePage({ user }) {
     loadSchedule();
   }, []);
 
+  const handleSyncAllToGoogle = async () => {
+    if (!googleAccessToken) {
+      alert("Google account is not connected.");
+      return;
+    }
+    try {
+      await Promise.all(
+        schedule.map((s) =>
+          API.post("/schedule/sync-google", {
+            scheduleId: s.id,
+            accessToken: googleAccessToken,
+          })
+        )
+      );
+      alert("Schedule synced with Google Calendar.");
+    } catch (e) {
+      console.error(e);
+      alert("Failed to sync with Google Calendar.");
+    }
+  };
+
+  const handleImportFromGoogle = async () => {
+    if (!googleAccessToken) {
+      alert("Google account is not connected.");
+      return;
+    }
+    const start = new Date();
+    const end = new Date();
+    end.setMonth(end.getMonth() + 1);
+
+    try {
+      await API.post("/schedule/import-google", {
+        accessToken: googleAccessToken,
+        start,
+        end,
+      });
+      await loadSchedule();
+      alert("Imported events from Google Calendar.");
+    } catch (e) {
+      console.error(e);
+      alert("Failed to import from Google Calendar.");
+    }
+  };
+
+  const goToGroupSchedule = () => {
+    navigate("/group-schedule");
+  };
+
   return (
     <div className={styles.container}>
-      {/* Header with view toggle */}
       <div className={styles.header}>
-        <h2 className={styles.title}>📅 Schedule</h2>
-        <div className={styles.toggle}>
-          <button
-            className={`${styles.toggleBtn} ${
-              view === "week" ? styles.active : ""
-            }`}
-            onClick={() => setView("week")}
-          >
-            Week
-          </button>
-          <button
-            className={`${styles.toggleBtn} ${
-              view === "month" ? styles.active : ""
-            }`}
-            onClick={() => setView("month")}
-          >
-            Month
-          </button>
+        <div>
+          <h2 className={styles.title}>📅 Schedule</h2>
+          <p className={styles.subtitle}>
+            Google Calendar for events and smart timetable for student groups.
+          </p>
+        </div>
+
+        <div className={styles.actionsRow}>
+          {(user?.role === "Admin" || user?.role === "Instructor") && (
+            <>
+              <button
+                className={styles.secondaryBtn}
+                onClick={handleSyncAllToGoogle}
+              >
+                Sync with Google
+              </button>
+              <button
+                className={styles.secondaryBtn}
+                onClick={handleImportFromGoogle}
+              >
+                Import from Google
+              </button>
+              {/* 🔹 новая кнопка для перехода к расписаниям групп */}
+              <button
+                className={styles.primaryBtn}
+                onClick={goToGroupSchedule}
+              >
+                Open group timetables
+              </button>
+            </>
+          )}
         </div>
       </div>
 
-      {/* Week view */}
-      {view === "week" && (
-        <div className={styles.calendar}>
-          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-            <div key={day} className={styles.column}>
-              <h3 className={styles.day}>{day}</h3>
-              <div className={styles.slots}>
-                {schedule
-                  .filter((s) => s.day === day)
-                  .map((s, idx) => (
-                    <div
-                      key={idx}
-                      className={`${styles.event} ${
-                        s.type === "lecture"
-                          ? styles.lecture
-                          : s.type === "lab"
-                          ? styles.lab
-                          : styles.seminar
-                      }`}
-                    >
-                      <p className={styles.course}>{s.courseName}</p>
-                      <p className={styles.time}>
-                        {s.start} - {s.end}
-                      </p>
-                      <p className={styles.room}>Room {s.room}</p>
-                      {(user?.role === "Admin" ||
-                        user?.role === "Instructor") && (
-                        <button className={styles.editBtn}>✏</button>
-                      )}
-                    </div>
-                  ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Month view (пока список) */}
-      {view === "month" && (
-        <div className={styles.monthGrid}>
-          {schedule.map((s, idx) => (
-            <div
-              key={idx}
-              className={`${styles.event} ${
-                s.type === "lecture"
-                  ? styles.lecture
-                  : s.type === "lab"
-                  ? styles.lab
-                  : styles.seminar
-              }`}
-            >
-              <p className={styles.course}>{s.courseName}</p>
-              <p className={styles.time}>
-                {s.day} {s.start}-{s.end}
-              </p>
-              <p className={styles.room}>Room {s.room}</p>
-            </div>
-          ))}
-        </div>
-      )}
+      <ScheduleCalendar user={user} />
     </div>
   );
 }

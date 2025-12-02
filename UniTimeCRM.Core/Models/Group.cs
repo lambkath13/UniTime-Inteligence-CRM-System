@@ -11,7 +11,6 @@ public class Group
     public int? DepartmentId { get; set; }
     public Department Department { get; set; } = null!;
 
-    // --- Relations ---
     public ICollection<Student> Students { get; set; } = new List<Student>();
     public ICollection<Schedule> Schedules { get; set; } = new List<Schedule>();
 }

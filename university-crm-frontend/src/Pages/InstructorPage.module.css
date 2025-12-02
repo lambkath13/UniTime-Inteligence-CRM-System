@@ -1,99 +1,282 @@
 .container {
-  padding: 1.5rem;
+  padding: 1.75rem 1.75rem 2rem;
+  min-height: 100%;
+  background: radial-gradient(circle at top left, #eef2ff 0, #f9fafb 40%, #ffffff 100%);
+}
+
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
 }
 
 .title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #1e293b;
-  margin-bottom: 1rem;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.03em;
+}
+
+.subtitle {
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  color: #6b7280;
 }
 
 .search {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  margin-bottom: 1.5rem;
-  font-size: 0.95rem;
+  min-width: 260px;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.65);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  font-size: 0.9rem;
+  outline: none;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
 }
 
-.tableWrapper {
-  overflow-x: auto;
+.search:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.35);
+  transform: translateY(-1px);
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  background: white;
-  border-radius: 12px;
+/* cards */
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  position: relative;
+  padding: 0.95rem 1.05rem 0.9rem;
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   overflow: hidden;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  transition:
+    transform 0.2s ease-out,
+    box-shadow 0.2s ease-out,
+    border-color 0.2s ease-out,
+    background 0.2s ease-out;
 }
 
-.table th, .table td {
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid #e5e7eb;
-  text-align: left;
-  font-size: 0.95rem;
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top left, rgba(129, 140, 248, 0.18), transparent 60%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease-out;
 }
 
-.table th {
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.15);
+  border-color: rgba(129, 140, 248, 0.5);
   background: #f9fafb;
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.cardActive {
+  border-color: #6366f1;
+}
+
+/* main row */
+
+.cardMain {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.avatarWrapper {
+  padding-top: 0.15rem;
+}
+
+.avatarCircle {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-weight: 600;
+  color: #1e293b;
+  background: linear-gradient(135deg, #e0e7ff, #f5f3ff);
+  box-shadow: 0 4px 12px rgba(129, 140, 248, 0.5);
+}
+
+.cardText {
+  flex: 1;
+  min-width: 0;
+}
+
+.cardName {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 0.1rem;
+}
+
+.cardEmail {
+  font-size: 0.8rem;
+  color: #6b7280;
+  margin-bottom: 0.35rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardDeptLabel {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #9ca3af;
+}
+
+.cardDept {
+  font-size: 0.86rem;
   color: #374151;
 }
 
-.table tr:hover td {
-  background: #f3f4f6;
+/* bottom actions */
+
+.cardBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
-.btn {
-  padding: 0.4rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  cursor: pointer;
+.primaryBtn {
+  flex: 1;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
   border: none;
-  margin-right: 0.5rem;
-  transition: background 0.2s ease;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: #ffffff;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.4);
+  transition:
+    background 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.15s ease;
 }
 
-.edit {
-  background: #3b82f6;
-  color: white;
-}
-.edit:hover {
-  background: #2563eb;
+.primaryBtn:hover {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  box-shadow: 0 12px 26px rgba(67, 56, 202, 0.5);
+  transform: translateY(-1px);
 }
 
-.delete {
-  background: #ef4444;
-  color: white;
-}
-.delete:hover {
-  background: #dc2626;
+.primaryBtn:active {
+  transform: translateY(1px) scale(0.99);
 }
 
-/* 📱 Mobile view */
-@media (max-width: 768px) {
-  .table, .table thead, .table tbody, .table th, .table td, .table tr {
-    display: block;
+/* icon buttons */
+
+.iconActions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.iconBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  background: #f4f4f5;
+  color: #4b5563;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.14s ease;
+}
+
+.iconBtn:hover {
+  background: #e5e7eb;
+  box-shadow: 0 4px 10px rgba(148, 163, 184, 0.45);
+  transform: translateY(-1px);
+}
+
+.iconEdit {
+  color: #2563eb;
+}
+
+.iconDelete {
+  color: #dc2626;
+}
+
+/* slide panel for GradeForm */
+
+.slidePanel {
+  margin-top: 0.4rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px dashed rgba(148, 163, 184, 0.6);
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-4px);
+  transition:
+    max-height 0.25s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.slidePanelOpen {
+  max-height: 120px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* empty */
+
+.emptyState {
+  grid-column: 1 / -1;
+  padding: 2.2rem 1.5rem;
+  text-align: center;
+  border-radius: 18px;
+  border: 1px dashed rgba(148, 163, 184, 0.8);
+  color: #6b7280;
+  font-size: 0.9rem;
+  background: rgba(248, 250, 252, 0.95);
+}
+
+/* mobile */
+
+@media (max-width: 640px) {
+  .container {
+    padding: 1.25rem 1rem 1.5rem;
   }
 
-  .table tr {
-    margin-bottom: 1rem;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 0.75rem;
-    background: white;
+  .headerRow {
+    align-items: flex-start;
   }
 
-  .table td {
-    border: none;
-    padding: 0.5rem 0;
-  }
-
-  .table th {
-    display: none;
+  .search {
+    width: 100%;
   }
 }

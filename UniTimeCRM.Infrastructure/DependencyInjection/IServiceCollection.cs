@@ -59,6 +59,9 @@ namespace UniTimeCRM.Infrastructure.DependencyInjection
             services.AddScoped<IReportService, ReportService>();
             services.AddScoped<IAgentService, AgentService>();
             services.AddScoped<IGroupService, GroupService>();
+            services.AddScoped<GoogleCalendarService>();
+            services.AddScoped<GoogleOAuthService>();
+
 
             // --- Auth & Security ---
             services.AddScoped<IJwtService, JwtService>();

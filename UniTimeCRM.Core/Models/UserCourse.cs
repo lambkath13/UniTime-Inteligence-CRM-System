@@ -8,5 +8,5 @@ public class UserCourse
     public int CourseId { get; set; }
     public Course Course { get; set; } = null!;
 
-    public string RoleInCourse { get; set; } = string.Empty; // "Student" / "Instructor"
+    public string RoleInCourse { get; set; } = string.Empty; 
 }

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using UniTime.Models;
 using UniTime.Dto;
+using UniTimeCRM.Core.Dto;
 using UniTimeCRM.Core.Interfaces;
 
 namespace UniTime.Controllers
@@ -21,7 +21,7 @@ namespace UniTime.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var schedules = await _service.GetAllSchedulesAsync();
+            var schedules = await _service.GetAllSchedulesForListAsync();
             return Ok(schedules);
         }
 
@@ -36,7 +36,7 @@ namespace UniTime.Controllers
         [HttpGet("group/{groupId}")]
         public async Task<IActionResult> GetByGroup(int groupId)
         {
-            var schedules = await _service.GetScheduleByGroupAsync(groupId);
+            var schedules = await _service.GetScheduleListByGroupAsync(groupId);
             return Ok(schedules);
         }
 
@@ -63,12 +63,12 @@ namespace UniTime.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Admin,Instructor")]
-        public async Task<IActionResult> Add([FromBody] Schedule schedule)
+        public async Task<IActionResult> Add([FromBody] ScheduleDto dto)
         {
             try
             {
-                var created = await _service.AddScheduleAsync(schedule);
-                return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+                var created = await _service.AddScheduleAsync(dto);
+                return CreatedAtAction(nameof(GetById), new { id = created.Id }, new { created.Id });
             }
             catch (InvalidOperationException ex)
             {
@@ -78,15 +78,15 @@ namespace UniTime.Controllers
 
         [HttpPut("{id}")]
         [Authorize(Roles = "Admin,Instructor")]
-        public async Task<IActionResult> Update(int id, [FromBody] Schedule schedule)
+        public async Task<IActionResult> Update(int id, [FromBody] ScheduleDto dto)
         {
-            if (id != schedule.Id)
+            if (id != dto.Id)
                 return BadRequest(new { error = "ID mismatch" });
 
             try
             {
-                var updated = await _service.UpdateScheduleAsync(schedule);
-                return Ok(updated);
+                var updated = await _service.UpdateScheduleAsync(dto);
+                return Ok(new { updated.Id });
             }
             catch (InvalidOperationException ex)
             {

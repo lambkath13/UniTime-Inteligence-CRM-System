@@ -6,6 +6,5 @@ public class Faculty
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
 
-    // --- Relations ---
     public ICollection<Department> Departments { get; set; } = new List<Department>();
 }

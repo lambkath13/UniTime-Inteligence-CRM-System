@@ -33,7 +33,7 @@ export default function CoursesPage({ user }) {
     try {
       const [coursesRes, depRes, discRes, instrRes, roomRes] =
         await Promise.all([
-          API.get("/courses"),
+          API.get("/courses"),       // возвращает CourseListDto[]
           API.get("/department"),
           API.get("/disciplines"),
           API.get("/instructors"),
@@ -44,7 +44,6 @@ export default function CoursesPage({ user }) {
       setDepartments(depRes.data || []);
       setDisciplines(discRes.data || []);
 
-      // инструктор может приходить разными формами, приведём к одному виду
       const instrData = (instrRes.data || []).map((i) => ({
         id: i.id ?? i.Id,
         fullName:
@@ -95,39 +94,6 @@ export default function CoursesPage({ user }) {
     );
   });
 
-  // Преподаватели из UserCourses
-  const getInstructorsFromCourse = (course) => {
-    if (!course) return [];
-    const userCourses = course.userCourses || course.UserCourses || [];
-    return userCourses
-      .filter(
-        (uc) =>
-          (uc.roleInCourse || uc.RoleInCourse || "").toLowerCase() ===
-          "instructor"
-      )
-      .map((uc) => uc.user || uc.User)
-      .filter(Boolean);
-  };
-
-  // Комнаты из расписаний
-  const getRoomsFromCourse = (course) => {
-    if (!course) return [];
-    const schedules = course.schedules || course.Schedules || [];
-    const roomsRaw = schedules
-      .map((s) => s.room || s.Room)
-      .filter(Boolean);
-
-    const seen = new Set();
-    const uniqueRooms = [];
-    for (const r of roomsRaw) {
-      const key = r.id || r.Id || r.name || r.Name;
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
-      uniqueRooms.push(r);
-    }
-    return uniqueRooms;
-  };
-
   // ---------- модалка: открыть создание ----------
   const openCreateForm = () => {
     setFormMode("create");
@@ -148,28 +114,14 @@ export default function CoursesPage({ user }) {
     setFormMode("edit");
     setEditingCourseId(course.id);
 
-    const deptId =
-      course.departmentId ?? course.DepartmentId ?? departments[0]?.id ?? "";
-    const discId =
-      course.disciplineId ?? course.DisciplineId ?? disciplines[0]?.id ?? "";
+    const deptId = course.departmentId ?? departments[0]?.id ?? "";
+    const discId = course.disciplineId ?? disciplines[0]?.id ?? "";
 
-    // достаём первого инструктора из UserCourses
-    const userCourses = course.userCourses || course.UserCourses || [];
-    const instructorUC = userCourses.find(
-      (uc) =>
-        (uc.roleInCourse || uc.RoleInCourse || "").toLowerCase() ===
-        "instructor"
-    );
-    const instrId =
-      instructorUC?.userId ??
-      instructorUC?.UserId ??
-      instructors[0]?.id ??
-      "";
+    const firstInstructor = (course.instructors || [])[0];
+    const instrId = firstInstructor?.userId ?? instructors[0]?.id ?? "";
 
-    const roomsFromCourse = getRoomsFromCourse(course);
-    const room = roomsFromCourse[0];
-    const roomId =
-      room?.id ?? room?.Id ?? rooms[0]?.id ?? "";
+    const firstRoom = (course.rooms || [])[0];
+    const roomId = firstRoom?.roomId ?? rooms[0]?.id ?? "";
 
     setFormValues({
       name: course.name || "",
@@ -220,15 +172,10 @@ export default function CoursesPage({ user }) {
       if (formMode === "create") {
         await API.post("/courses", payload);
       } else if (formMode === "edit" && editingCourseId != null) {
-        await API.put(`/courses/${editingCourseId}`, {
-          id: editingCourseId,
-          ...payload,
-        });
+        await API.put(`/courses/${editingCourseId}`, payload);
       }
 
-      // после create/update перезагружаем курсы с навигациями
       await loadInitialData();
-
       setIsFormOpen(false);
     } catch (err) {
       console.error("Error saving course:", err);
@@ -281,8 +228,8 @@ export default function CoursesPage({ user }) {
 
       <div className={styles.grid}>
         {filtered.map((course, index) => {
-          const instructorsFromCourse = getInstructorsFromCourse(course);
-          const roomsFromCourse = getRoomsFromCourse(course);
+          const instructorsFromCourse = course.instructors || [];
+          const roomsFromCourse = course.rooms || [];
 
           return (
             <article
@@ -293,8 +240,8 @@ export default function CoursesPage({ user }) {
               <div className={styles.cardInner}>
                 <div className={styles.cardBadgeRow}>
                   <span className={styles.badge}>
-                    {course.discipline?.name ||
-                      course.department?.name ||
+                    {course.disciplineName ||
+                      course.departmentName ||
                       "General course"}
                   </span>
 
@@ -328,11 +275,9 @@ export default function CoursesPage({ user }) {
                   <div className={styles.metaBlock}>
                     <h4 className={styles.metaTitle}>Department</h4>
                     <p className={styles.metaText}>
-                      {course.department?.name ||
+                      {course.departmentName ||
                         departments.find(
-                          (d) =>
-                            d.id ===
-                            (course.departmentId ?? course.DepartmentId)
+                          (d) => d.id === course.departmentId
                         )?.name ||
                         "—"}
                     </p>
@@ -341,11 +286,9 @@ export default function CoursesPage({ user }) {
                   <div className={styles.metaBlock}>
                     <h4 className={styles.metaTitle}>Discipline</h4>
                     <p className={styles.metaText}>
-                      {course.discipline?.name ||
+                      {course.disciplineName ||
                         disciplines.find(
-                          (d) =>
-                            d.id ===
-                            (course.disciplineId ?? course.DisciplineId)
+                          (d) => d.id === course.disciplineId
                         )?.name ||
                         "—"}
                     </p>
@@ -361,7 +304,7 @@ export default function CoursesPage({ user }) {
                   ) : (
                     <ul className={styles.chipList}>
                       {instructorsFromCourse.map((inst) => (
-                        <li key={inst.id} className={styles.chip}>
+                        <li key={inst.userId} className={styles.chip}>
                           <span className={styles.chipName}>
                             {inst.fullName}
                           </span>
@@ -385,12 +328,9 @@ export default function CoursesPage({ user }) {
                   ) : (
                     <ul className={styles.roomList}>
                       {roomsFromCourse.map((room) => (
-                        <li
-                          key={room.id || room.Id}
-                          className={styles.roomItem}
-                        >
+                        <li key={room.roomId} className={styles.roomItem}>
                           <span className={styles.roomName}>
-                            {room.name || room.Name}
+                            {room.name}
                           </span>
                           {room.capacity && (
                             <span className={styles.roomCapacity}>
@@ -408,7 +348,6 @@ export default function CoursesPage({ user }) {
         })}
       </div>
 
-      {/* Модалка создания/редактирования курса */}
       {isFormOpen && (
         <div className={styles.modalOverlay} onClick={closeForm}>
           <div

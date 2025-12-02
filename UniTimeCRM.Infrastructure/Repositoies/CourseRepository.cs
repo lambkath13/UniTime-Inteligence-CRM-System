@@ -24,8 +24,8 @@ namespace UniTimeCRM.Infrastructure.Repositoies
         public async Task<Course?> GetCourseWithSchedulesAsync(int id)
         {
             return await _dbSet
-                .Include(c => c.Schedules)
-                .Include(c => c.UserCourses)
+                .Include(c => c.Schedules)!.ThenInclude(s => s.Room)
+                .Include(c => c.UserCourses)!.ThenInclude(uc => uc.User)
                 .Include(c => c.Department)
                 .Include(c => c.Discipline)
                 .FirstOrDefaultAsync(c => c.Id == id);
@@ -33,14 +33,7 @@ namespace UniTimeCRM.Infrastructure.Repositoies
 
         public async Task<IEnumerable<Course>> GetCoursesWithDetailsAsync()
         {
-            return await _dbSet
-                .Include(c => c.Department)
-                .Include(c => c.Discipline)
-                .Include(c => c.UserCourses)!
-                    .ThenInclude(uc => uc.User)
-                .Include(c => c.Schedules)!
-                    .ThenInclude(s => s.Room)
-                .ToListAsync();
+            return await GetAllAsync();
         }
 
         public async Task<Course?> GetCourseWithInstructorsAsync(int id)

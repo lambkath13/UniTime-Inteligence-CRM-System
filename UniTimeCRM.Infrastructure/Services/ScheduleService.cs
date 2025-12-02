@@ -1,24 +1,37 @@
 using UniTime.Models;
+using UniTimeCRM.Core.Dto;
 using UniTimeCRM.Core.Interfaces;
 using UniTimeCRM.Core.RepositoryInterface;
+using UniTimeCRM.Infrastructure.Data;
 
 namespace UniTimeCRM.Infrastructure.Services
 {
     public class ScheduleService : IScheduleService
     {
         private readonly IScheduleRepository _scheduleRepository;
+        private readonly GoogleCalendarService _googleCalendarService;
+        private readonly AppDbContext _context;
 
-        public ScheduleService(IScheduleRepository scheduleRepository)
+        public ScheduleService(
+            IScheduleRepository scheduleRepository,
+            GoogleCalendarService googleCalendarService,
+            AppDbContext context)
         {
             _scheduleRepository = scheduleRepository;
+            _googleCalendarService = googleCalendarService;
+            _context = context;
         }
 
-        // === CRUD Operations ===
+        public async Task<List<ScheduleListItemDto>> GetScheduleListByGroupAsync(int groupId)
+        {
+            var schedules = await _scheduleRepository.GetSchedulesByGroupAsync(groupId);
+            return schedules.Select(MapToListItem).ToList();
+        }
 
-        public async Task<List<Schedule>> GetAllSchedulesAsync()
+        public async Task<List<ScheduleListItemDto>> GetAllSchedulesForListAsync()
         {
             var schedules = await _scheduleRepository.GetAllAsync();
-            return schedules.ToList();
+            return schedules.Select(MapToListItem).ToList();
         }
 
         public async Task<Schedule?> GetScheduleByIdAsync(int id)
@@ -50,33 +63,47 @@ namespace UniTimeCRM.Infrastructure.Services
             return schedules.ToList();
         }
 
-        public async Task<Schedule> AddScheduleAsync(Schedule schedule)
+        // ---- DTO ----
+
+        public async Task<Schedule> AddScheduleAsync(ScheduleDto dto)
         {
-            // Проверка конфликтов
-            if (await HasRoomConflictAsync(schedule.RoomId, schedule.StartTime, schedule.EndTime))
-                throw new InvalidOperationException("Room is already booked for this time slot.");
+            var start = dto.Day.Date + dto.Start;
+            var end   = dto.Day.Date + dto.End;
 
-            if (await HasInstructorConflictAsync(schedule.InstructorId, schedule.StartTime, schedule.EndTime))
-                throw new InvalidOperationException("Instructor has another class at this time.");
+            var entity = new Schedule
+            {
+                StartTime    = start,
+                EndTime      = end,
+                RoomId       = dto.RoomId,
+                CourseId     = dto.CourseId,
+                GroupId      = dto.GroupId,
+                InstructorId = dto.InstructorId
+            };
 
-            schedule.CreatedAt = DateTime.UtcNow;
-            await _scheduleRepository.AddAsync(schedule);
-            await _scheduleRepository.SaveChangesAsync();
-            return schedule;
+            _context.Schedules.Add(entity);
+            await _context.SaveChangesAsync();
+            return entity;
         }
 
-        public async Task<Schedule> UpdateScheduleAsync(Schedule schedule)
+        public async Task<Schedule> UpdateScheduleAsync(ScheduleDto dto)
         {
-            if (await HasRoomConflictAsync(schedule.RoomId, schedule.StartTime, schedule.EndTime, schedule.Id))
-                throw new InvalidOperationException("Room is already booked for this time slot.");
+            var entity = await _context.Schedules.FindAsync(dto.Id);
+            if (entity == null)
+                throw new InvalidOperationException("Schedule not found");
 
-            if (await HasInstructorConflictAsync(schedule.InstructorId, schedule.StartTime, schedule.EndTime, schedule.Id))
-                throw new InvalidOperationException("Instructor has another class at this time.");
+            var start = dto.Day.Date + dto.Start;
+            var end   = dto.Day.Date + dto.End;
 
-            schedule.UpdatedAt = DateTime.UtcNow;
-            await _scheduleRepository.UpdateScheduleAsync(schedule);
-            await _scheduleRepository.SaveChangesAsync();
-            return schedule;
+            entity.StartTime    = start;
+            entity.EndTime      = end;
+            entity.RoomId       = dto.RoomId;
+            entity.CourseId     = dto.CourseId;
+            entity.GroupId      = dto.GroupId;
+            entity.InstructorId = dto.InstructorId;
+            entity.UpdatedAt    = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+            return entity;
         }
 
         public async Task DeleteScheduleAsync(int id)
@@ -91,7 +118,7 @@ namespace UniTimeCRM.Infrastructure.Services
             }
         }
 
-        // === Conflict Checks ===
+        // ---- Conflicts ----
 
         public async Task<bool> HasRoomConflictAsync(int roomId, DateTime start, DateTime end, int? excludeScheduleId = null)
         {
@@ -114,20 +141,42 @@ namespace UniTimeCRM.Infrastructure.Services
                  (s.StartTime <= start && s.EndTime >= end)));
         }
 
-        // === Google Calendar Integration ===
+        // ---- Google ----
+
+        private GoogleScheduleDto MapToGoogleDto(Schedule s)
+        {
+            return new GoogleScheduleDto
+            {
+                Id = s.Id,
+                Title = $"{s.Course?.Name ?? "Class"} — {s.Room?.Name ?? "Room"}",
+                Description = s.Group != null ? $"Group: {s.Group.Name}" : null,
+                StartUtc = DateTime.SpecifyKind(s.StartTime, DateTimeKind.Utc),
+                EndUtc   = DateTime.SpecifyKind(s.EndTime, DateTimeKind.Utc),
+                RoomId   = s.RoomId,
+                CourseId = s.CourseId,
+                GroupId  = s.GroupId,
+                GoogleCalendarEventId = s.GoogleCalendarEventId
+            };
+        }
 
         public async Task<Schedule> SyncWithGoogleCalendarAsync(Schedule schedule, string accessToken)
         {
-            // TODO: Реализовать через Google Calendar API
-            // 1. Создать/обновить событие в Google Calendar
-            // 2. Сохранить GoogleCalendarEventId в schedule
-            await Task.CompletedTask;
-            return schedule;
+            var full = await _scheduleRepository.GetByIdAsync(schedule.Id) ?? schedule;
+
+            var dto = MapToGoogleDto(full);
+            var eventId = await _googleCalendarService.CreateOrUpdateEventAsync(dto, accessToken);
+
+            full.GoogleCalendarEventId = eventId;
+            full.UpdatedAt = DateTime.UtcNow;
+
+            await _scheduleRepository.UpdateScheduleAsync(full);
+            await _scheduleRepository.SaveChangesAsync();
+
+            return full;
         }
 
         public async Task<List<Schedule>> ImportFromGoogleCalendarAsync(string accessToken, DateTime start, DateTime end)
         {
-            // TODO: Получить события из Google Calendar и создать Schedule
             await Task.CompletedTask;
             return new List<Schedule>();
         }
@@ -135,11 +184,31 @@ namespace UniTimeCRM.Infrastructure.Services
         public async Task DeleteFromGoogleCalendarAsync(int scheduleId, string accessToken)
         {
             var schedule = await _scheduleRepository.GetByIdAsync(scheduleId);
-            if (schedule?.GoogleCalendarEventId != null)
+            if (schedule == null || string.IsNullOrEmpty(schedule.GoogleCalendarEventId))
+                return;
+
+            await _googleCalendarService.DeleteEventAsync(accessToken, schedule.GoogleCalendarEventId);
+
+            schedule.GoogleCalendarEventId = null;
+            schedule.UpdatedAt = DateTime.UtcNow;
+
+            await _scheduleRepository.UpdateScheduleAsync(schedule);
+            await _scheduleRepository.SaveChangesAsync();
+        }
+
+        private static ScheduleListItemDto MapToListItem(Schedule s)
+        {
+            return new ScheduleListItemDto
             {
-                // TODO: Вызов Google Calendar API для удаления
-            }
-            await Task.CompletedTask;
+                Id        = s.Id,
+                CourseName = s.Course?.Name ?? "",
+                RoomName   = s.Room?.Name ?? "",
+                GroupName  = s.Group?.Name,
+                StartTime  = s.StartTime,
+                EndTime    = s.EndTime,
+                Day        = s.StartTime.ToString("ddd"),
+                Type       = s.Type.ToString().ToLower()
+            };
         }
     }
 }

@@ -12,6 +12,6 @@ public class Grade
     public int CourseId { get; set; }
     public Course Course { get; set; } = null!;
 
-    public int Value { get; set; }          // Оценка
+    public int Value { get; set; }          
     public DateTime Date { get; set; } = DateTime.Now;
 }
