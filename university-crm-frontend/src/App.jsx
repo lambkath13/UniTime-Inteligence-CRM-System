@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import API from "./Api/Api";
 
-// Страницы
 import LoginPage from "./Pages/LoginPage";
 import RegisterPage from "./Pages/RegisterPage";
 import Dashboard from "./Pages/Dashboard";
@@ -13,7 +12,7 @@ import InstructorPage from "./Pages/InstructorPage";
 import RoomPage from "./Pages/RoomPage";
 import GradebookPage from "./Pages/GradebookPage";
 import AnalyticsPage from "./Pages/AnalyticsPage";
-import NotificationsPage from "./Pages/Notificationspage";
+import NotificationsPage from "./Pages/NotificationsPage";
 import GroupSchedulePage from "./Pages/GroupSchedulePage";
 
 export default function App() {

@@ -23,8 +23,6 @@ namespace UniTime.Controllers
             _context = context;
         }
 
-        // --------- LIST ----------
-
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -73,9 +71,6 @@ namespace UniTime.Controllers
             return Ok(items);
         }
 
-
-
-        // --------- DETAILS ----------
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {

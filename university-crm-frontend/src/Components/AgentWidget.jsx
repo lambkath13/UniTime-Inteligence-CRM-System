@@ -13,10 +13,8 @@ export default function AgentWidget({ user }) {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Toggle chat open/close
   const toggleOpen = () => setIsOpen((v) => !v);
 
-  // Sending messages
   const handleSend = async (e) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
@@ -42,7 +40,6 @@ export default function AgentWidget({ user }) {
 
   return (
     <>
-      {/* Красивая кнопка запуска */}
 <button
   type="button"
   className={`${styles.launcher} ${isOpen ? styles.launcherOpen : ""}`}
@@ -54,7 +51,6 @@ export default function AgentWidget({ user }) {
   </span>
 </button>
 
-      {/* Окно чата с плавной анимацией */}
       <div
         className={`${styles.overlay} ${isOpen ? styles.show : ""}`}
         onClick={toggleOpen}

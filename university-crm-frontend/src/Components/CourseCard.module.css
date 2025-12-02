@@ -57,7 +57,6 @@
   background: #dc2626;
 }
 
-/* 📱 Телефоны */
 @media (max-width: 767px) {
   .title {
     font-size: 1rem;
@@ -67,14 +66,12 @@
   }
 }
 
-/* 💻 Планшеты */
 @media (min-width: 768px) and (max-width: 1023px) {
   .title {
     font-size: 1.1rem;
   }
 }
 
-/* 🖥️ Ноутбуки */
 @media (min-width: 1024px) {
   .card {
     padding: 1.5rem;

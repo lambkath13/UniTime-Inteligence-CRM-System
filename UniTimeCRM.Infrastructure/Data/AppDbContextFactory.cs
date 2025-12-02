@@ -9,14 +9,11 @@ namespace UniTimeCRM.Infrastructure.Data
     {
         public AppDbContext CreateDbContext(string[] args)
         {
-            // Получаем текущий каталог проекта (там, где выполняется команда dotnet ef)
             var basePath = Directory.GetCurrentDirectory();
 
-            // Пытаемся найти appsettings.json
             var configPath = Path.Combine(basePath, "appsettings.json");
             if (!File.Exists(configPath))
             {
-                // если выполняешь команду из Infrastructure — ищем appsettings в WebAPI
                 configPath = Path.Combine(basePath, "../UniTime/appsettings.json");
             }
 

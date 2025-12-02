@@ -23,7 +23,6 @@
   color: #1f2937;
 }
 
-/* 📱 Телефоны */
 @media (max-width: var(--mobile)) {
   .card {
     padding: 1rem;

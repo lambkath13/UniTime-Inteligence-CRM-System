@@ -1,4 +1,3 @@
-// src/Components/CourseFilters.jsx
 import { useEffect, useState } from "react";
 import { Funnel } from "lucide-react";
 import API from "../Api/Api";
@@ -17,7 +16,6 @@ export default function CourseFilters({ onChange }) {
     groupId: "",
   });
 
-  // ---------- загрузка справочников ----------
   useEffect(() => {
     const load = async () => {
       try {
@@ -35,7 +33,6 @@ export default function CourseFilters({ onChange }) {
         setDepartments(deps);
         setGroups(grps);
 
-        // годы обучения из групп
         const uniqueYears = Array.from(
           new Set(grps.map((g) => g.year).filter((y) => y != null))
         ).sort((a, b) => a - b);
@@ -49,7 +46,6 @@ export default function CourseFilters({ onChange }) {
     load();
   }, []);
 
-  // ---------- изменение одного поля фильтра ----------
   const handleChange = (field, value) => {
     setFilters((prev) => {
       const next = { ...prev, [field]: value };
@@ -78,7 +74,6 @@ export default function CourseFilters({ onChange }) {
     });
   };
 
-  // ---------- пробрасываем наверх ----------
   useEffect(() => {
     if (onChange) onChange(filters);
   }, [filters, onChange]);
@@ -94,7 +89,6 @@ export default function CourseFilters({ onChange }) {
     if (onChange) onChange(reset);
   };
 
-  // ---------- зависимые списки ----------
   let visibleFaculties = faculties;
   if (filters.departmentId) {
     const dep = departments.find(
@@ -129,7 +123,6 @@ export default function CourseFilters({ onChange }) {
       </div>
 
       <div className={styles.row}>
-        {/* Department */}
         <div className={styles.field}>
           <label>Department</label>
           <select
@@ -145,7 +138,6 @@ export default function CourseFilters({ onChange }) {
           </select>
         </div>
 
-        {/* Faculty */}
         <div className={styles.field}>
           <label>Faculty</label>
           <select
@@ -162,7 +154,6 @@ export default function CourseFilters({ onChange }) {
           </select>
         </div>
 
-        {/* Year */}
         <div className={styles.field}>
           <label>Year</label>
           <select
@@ -179,7 +170,6 @@ export default function CourseFilters({ onChange }) {
           </select>
         </div>
 
-        {/* Group */}
         <div className={styles.field}>
           <label>Group</label>
           <select

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import styles from "./StudentPredictCard.module.css";
-import API from "../Api/Api"; // или замени на твой путь
+import API from "../Api/Api"; 
 
 export default function StudentPredictCard() {
   const [form, setForm] = useState({

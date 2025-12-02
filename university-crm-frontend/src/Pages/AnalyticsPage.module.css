@@ -14,7 +14,6 @@
   gap: 18px;
 }
 
-/* Карточка графика */
 .card {
   background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
   border-radius: 16px;
@@ -25,7 +24,6 @@
   flex-direction: column;
 }
 
-/* Хедер внутри карточки (заголовок + бейдж) */
 .cardHeader {
   display: flex;
   align-items: center;
@@ -81,7 +79,6 @@
   padding: 24px 0;
 }
 
-/* Адаптив */
 @media (max-width: 768px) {
   .grid {
     grid-template-columns: 1fr;

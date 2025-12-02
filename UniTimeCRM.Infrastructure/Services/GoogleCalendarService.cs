@@ -38,14 +38,14 @@ namespace UniTimeCRM.Infrastructure.Services
             {
                 Summary = dto.Title,
                 Description = dto.Description,
-Start = new EventDateTime
-{
-    DateTimeDateTimeOffset = new DateTimeOffset(dto.StartUtc, TimeSpan.Zero)
-},
-End = new EventDateTime
-{
-    DateTimeDateTimeOffset = new DateTimeOffset(dto.EndUtc, TimeSpan.Zero)
-}
+                Start = new EventDateTime
+                {
+                    DateTimeDateTimeOffset = new DateTimeOffset(dto.StartUtc, TimeSpan.Zero)
+                },
+                End = new EventDateTime
+                {
+                    DateTimeDateTimeOffset = new DateTimeOffset(dto.EndUtc, TimeSpan.Zero)
+                }
 
             };
 

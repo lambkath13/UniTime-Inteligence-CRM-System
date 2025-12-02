@@ -18,8 +18,6 @@ namespace UniTimeCRM.Infrastructure.Services
             _context = context;
         }
 
-        // ===== Маппер сущность -> DTO =====
-
         private static CourseListDto MapToDto(Course c)
         {
             var instructors = c.UserCourses
@@ -62,11 +60,9 @@ namespace UniTimeCRM.Infrastructure.Services
             };
         }
 
-        // ===== READ =====
-
         public async Task<List<CourseListDto>> GetAllCoursesAsync()
         {
-            var courses = await _courseRepository.GetAllAsync(); // с Include в репозитории
+            var courses = await _courseRepository.GetAllAsync();
             return courses.Select(MapToDto).ToList();
         }
 
@@ -75,8 +71,6 @@ namespace UniTimeCRM.Infrastructure.Services
             var course = await _courseRepository.GetCourseWithSchedulesAsync(id);
             return course == null ? null : MapToDto(course);
         }
-
-        // ===== WRITE =====
 
         public async Task<CourseListDto> CreateCourseAsync(CreateCourseDto dto)
         {
@@ -91,7 +85,6 @@ namespace UniTimeCRM.Infrastructure.Services
             await _courseRepository.AddAsync(course);
             await _courseRepository.SaveChangesAsync();
 
-            // Привязка преподавателя
             var userCourse = new UserCourse
             {
                 UserId = dto.InstructorId,
@@ -100,7 +93,6 @@ namespace UniTimeCRM.Infrastructure.Services
             };
             _context.UserCourses.Add(userCourse);
 
-            // Базовое расписание с комнатой
             var schedule = new Schedule
             {
                 CourseId = course.Id,
@@ -132,7 +124,6 @@ namespace UniTimeCRM.Infrastructure.Services
 
             await _courseRepository.UpdateAsync(course);
 
-            // Обновляем связь с инструктором
             var existingInstructorUC = await _context.UserCourses
                 .FirstOrDefaultAsync(uc => uc.CourseId == id && uc.RoleInCourse == "Instructor");
 
@@ -150,7 +141,6 @@ namespace UniTimeCRM.Infrastructure.Services
                 });
             }
 
-            // Обновляем/создаём расписание с комнатой
             var existingSchedule = course.Schedules.FirstOrDefault();
             if (existingSchedule != null)
             {

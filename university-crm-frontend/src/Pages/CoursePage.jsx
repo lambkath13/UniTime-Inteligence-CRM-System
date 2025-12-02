@@ -1,4 +1,3 @@
-// src/Pages/CoursePage.jsx
 import { useEffect, useState } from "react";
 import API from "../Api/Api";
 import styles from "./CoursePage.module.css";
@@ -13,9 +12,8 @@ export default function CoursesPage({ user }) {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
 
-  // --- модалка создания/редактирования ---
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [formMode, setFormMode] = useState("create"); // "create" | "edit"
+  const [formMode, setFormMode] = useState("create");
   const [editingCourseId, setEditingCourseId] = useState(null);
   const [formValues, setFormValues] = useState({
     name: "",
@@ -27,13 +25,12 @@ export default function CoursesPage({ user }) {
   });
   const [saving, setSaving] = useState(false);
 
-  // === Загрузка курсов + справочников ===
   const loadInitialData = async () => {
     setLoading(true);
     try {
       const [coursesRes, depRes, discRes, instrRes, roomRes] =
         await Promise.all([
-          API.get("/courses"),       // возвращает CourseListDto[]
+          API.get("/courses"),       
           API.get("/department"),
           API.get("/disciplines"),
           API.get("/instructors"),
@@ -94,7 +91,6 @@ export default function CoursesPage({ user }) {
     );
   });
 
-  // ---------- модалка: открыть создание ----------
   const openCreateForm = () => {
     setFormMode("create");
     setEditingCourseId(null);
@@ -109,7 +105,6 @@ export default function CoursesPage({ user }) {
     setIsFormOpen(true);
   };
 
-  // ---------- модалка: открыть редактирование ----------
   const openEditForm = (course) => {
     setFormMode("edit");
     setEditingCourseId(course.id);

@@ -1,4 +1,3 @@
-// src/Pages/StudentPage.jsx
 import React, { useEffect, useState } from "react";
 import API from "../Api/Api";
 import CourseFilters from "../Components/CourseFilters.jsx";
@@ -15,7 +14,6 @@ export default function StudentsPage({ user }) {
     disciplineId: "",
   });
 
-  // ---- загрузка студентов ----
   const loadStudents = async () => {
     try {
       const res = await API.get("/students");
@@ -31,7 +29,6 @@ export default function StudentsPage({ user }) {
     loadStudents();
   }, []);
 
-  // ---- фильтрация ----
   const filtered = students.filter((s) => {
     const name = s.user?.fullName || s.fullName || "";
     const email = s.user?.email || s.email || "";
@@ -125,7 +122,6 @@ export default function StudentsPage({ user }) {
     <div className={styles.container}>
       <h2 className={styles.title}>👩‍🎓 Students</h2>
 
-      {/* верхняя панель: поиск */}
       <div className={styles.topBar}>
         <input
           type="text"
@@ -136,10 +132,8 @@ export default function StudentsPage({ user }) {
         />
       </div>
 
-      {/* фильтры слева */}
       <CourseFilters onChange={setCourseFilters} />
 
-      {/* таблица-«карточка» */}
       <div className={styles.tableWrapper}>
         <table className={styles.table}>
           <thead>
@@ -169,7 +163,6 @@ export default function StudentsPage({ user }) {
                 <tr key={s.id}>
                   <td>{index + 1}</td>
 
-                  {/* Student cell: avatar + name + email */}
                   <td>
                     <div className={styles.studentCell}>
                       <div className={styles.avatar}>
@@ -182,7 +175,6 @@ export default function StudentsPage({ user }) {
                     </div>
                   </td>
 
-                  {/* Group / Year badges */}
                   <td>
                     <div className={styles.badgeRow}>
                       <span className={styles.badgePrimary}>{group}</span>

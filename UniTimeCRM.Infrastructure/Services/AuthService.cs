@@ -26,70 +26,70 @@ namespace UniTimeCRM.Infrastructure.Services
             _db = db;
         }
 
-public async Task<User> RegisterAsync(RegisterDto dto)
-{
-    var existing = await _userRepository.GetByEmailAsync(dto.Email);
-    if (existing != null)
-        throw new InvalidOperationException("User already exists.");
-
-    var hashed = BCrypt.Net.BCrypt.HashPassword(dto.Password);
-
-    var user = new User
-    {
-        FullName     = dto.FullName,
-        Email        = dto.Email,
-        PasswordHash = hashed,
-        Role         = Enum.Parse<UserRole>(dto.Role, true)
-    };
-
-    await _userRepository.AddAsync(user);
-    await _userRepository.SaveChangesAsync(); 
-
-    switch (user.Role)
-    {
-        case UserRole.Admin:
+        public async Task<User> RegisterAsync(RegisterDto dto)
         {
-            var admin = new Admin
-            {
-                UserId      = user.Id,
-                Position    = "System Administrator",
-                Permissions = "FullAccess"
-            };
-            _db.Admins.Add(admin);
-            user.AdminProfile = admin;
-            break;
-        }
+            var existing = await _userRepository.GetByEmailAsync(dto.Email);
+            if (existing != null)
+                throw new InvalidOperationException("User already exists.");
 
-        case UserRole.Instructor:
-        {
-            var instructor = new Instructor
-            {
-                UserId     = user.Id,
-                Position   = "Instructor",
-                Department = user.Department ?? string.Empty
-            };
-            _db.Instructors.Add(instructor);
-            user.InstructorProfile = instructor;
-            break;
-        }
+            var hashed = BCrypt.Net.BCrypt.HashPassword(dto.Password);
 
-        case UserRole.Student:
-        {
-            var student = new Student
+            var user = new User
             {
-                UserId      = user.Id,
-                GroupName   = user.Group?.Name ?? string.Empty,
-                YearOfStudy = 1
+                FullName = dto.FullName,
+                Email = dto.Email,
+                PasswordHash = hashed,
+                Role = Enum.Parse<UserRole>(dto.Role, true)
             };
-            _db.Students.Add(student);
-            user.StudentProfile = student;
-            break;
-        }
-    }
 
-    await _db.SaveChangesAsync();
-    return user;
-}
+            await _userRepository.AddAsync(user);
+            await _userRepository.SaveChangesAsync();
+
+            switch (user.Role)
+            {
+                case UserRole.Admin:
+                    {
+                        var admin = new Admin
+                        {
+                            UserId = user.Id,
+                            Position = "System Administrator",
+                            Permissions = "FullAccess"
+                        };
+                        _db.Admins.Add(admin);
+                        user.AdminProfile = admin;
+                        break;
+                    }
+
+                case UserRole.Instructor:
+                    {
+                        var instructor = new Instructor
+                        {
+                            UserId = user.Id,
+                            Position = "Instructor",
+                            Department = user.Department ?? string.Empty
+                        };
+                        _db.Instructors.Add(instructor);
+                        user.InstructorProfile = instructor;
+                        break;
+                    }
+
+                case UserRole.Student:
+                    {
+                        var student = new Student
+                        {
+                            UserId = user.Id,
+                            GroupName = user.Group?.Name ?? string.Empty,
+                            YearOfStudy = 1
+                        };
+                        _db.Students.Add(student);
+                        user.StudentProfile = student;
+                        break;
+                    }
+            }
+
+            await _db.SaveChangesAsync();
+            return user;
+        }
 
 
         public async Task<string> LoginAsync(LoginDto dto)
@@ -121,7 +121,7 @@ public async Task<User> RegisterAsync(RegisterDto dto)
 
             var claims = new[]
             {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()), // важно: для ClaimTypes
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Email, user.Email),
                 new Claim(ClaimTypes.Role, user.Role.ToString())
             };
@@ -137,25 +137,24 @@ public async Task<User> RegisterAsync(RegisterDto dto)
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
-public async Task<User> FindOrCreateFromGoogleAsync(GoogleUserInfo info)
-{
-    // ✅ Добавлена проверка на null
-    if (info?.Email == null)
-        throw new ArgumentException("Google user info is invalid");
+        public async Task<User> FindOrCreateFromGoogleAsync(GoogleUserInfo info)
+        {
+            if (info?.Email == null)
+                throw new ArgumentException("Google user info is invalid");
 
-    var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == info.Email);
-    if (user != null) return user;
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == info.Email);
+            if (user != null) return user;
 
-    user = new User
-    {
-        FullName = info.Name ?? "Unknown",
-        Email = info.Email,
-        Role = UserRole.Student
-    };
-    
-    _db.Users.Add(user);
-    await _db.SaveChangesAsync();
-    return user;
-}
+            user = new User
+            {
+                FullName = info.Name ?? "Unknown",
+                Email = info.Email,
+                Role = UserRole.Student
+            };
+
+            _db.Users.Add(user);
+            await _db.SaveChangesAsync();
+            return user;
+        }
     }
 }

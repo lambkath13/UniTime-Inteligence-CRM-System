@@ -96,7 +96,6 @@ export default function SchedulePage({ user }) {
               >
                 Import from Google
               </button>
-              {/* 🔹 новая кнопка для перехода к расписаниям групп */}
               <button
                 className={styles.primaryBtn}
                 onClick={goToGroupSchedule}

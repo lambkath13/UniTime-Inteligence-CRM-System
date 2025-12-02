@@ -18,7 +18,6 @@ namespace UniTime.Controllers
             _service = service;
         }
 
-        // --------- LIST ----------
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -36,7 +35,6 @@ namespace UniTime.Controllers
             return Ok(result);
         }
 
-        // --------- DETAILS ----------
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {

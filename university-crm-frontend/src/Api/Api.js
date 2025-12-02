@@ -4,7 +4,6 @@ const API = axios.create({
   baseURL: "http://localhost:5150/api",
 });
 
-// Подставляем токен если есть
 API.interceptors.request.use((req) => {
   const token = localStorage.getItem("token");
   if (token) {

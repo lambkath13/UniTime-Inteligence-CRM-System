@@ -7,7 +7,6 @@ export default function GradebookTable({ user }) {
   const [courses, setCourses] = useState([]);
   const [selectedCourse, setSelectedCourse] = useState("");
 
-  // === Загрузка оценок и курсов ===
   const loadData = async () => {
     try {
       const resGrades = await API.get("/gradebook");
@@ -24,7 +23,6 @@ export default function GradebookTable({ user }) {
     loadData();
   }, []);
 
-  // === Изменение оценки ===
   const handleGradeChange = async (studentId, courseId, value) => {
     if (user?.role === "Student") return;
 
@@ -51,7 +49,6 @@ export default function GradebookTable({ user }) {
     <div className={styles.container}>
       <h2 className={styles.title}>Gradebook</h2>
 
-      {/* Фильтр по курсу */}
       <div className={styles.filter}>
         <label>Filter by Course:</label>
         <select
@@ -68,7 +65,6 @@ export default function GradebookTable({ user }) {
         </select>
       </div>
 
-      {/* Таблица */}
       <table className={styles.table}>
         <thead>
           <tr>

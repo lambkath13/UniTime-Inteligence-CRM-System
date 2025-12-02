@@ -22,7 +22,6 @@ export default function NotificationsPage() {
   };
 
   useEffect(() => {
-    // useEffect теперь ДЕЙСТВИТЕЛЬНО используется
     loadNotifications();
   }, []);
 
@@ -30,7 +29,7 @@ export default function NotificationsPage() {
     try {
       setLoading(true);
       await API.post("/notifications/mark-all-read");
-      await loadNotifications(); // перезагружаем список после обновления
+      await loadNotifications(); 
     } catch (e) {
       console.error(e);
       alert("Failed to update notifications");

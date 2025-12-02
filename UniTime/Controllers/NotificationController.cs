@@ -18,7 +18,6 @@ namespace UniTime.Controllers
             _service = service;
         }
 
-        // GET /api/notifications - все непрочитанные текущего пользователя
         [HttpGet]
         public async Task<IActionResult> GetUnread()
         {
@@ -30,7 +29,6 @@ namespace UniTime.Controllers
             return Ok(unread);
         }
 
-        // GET /api/notifications/unread - альтернативный роут (оставляем для совместимости)
         [HttpGet("unread")]
         public async Task<IActionResult> GetUnreadAlt()
         {

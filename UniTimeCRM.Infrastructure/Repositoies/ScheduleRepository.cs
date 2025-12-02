@@ -56,7 +56,6 @@ namespace UniTimeCRM.Infrastructure.Repositories
                 .ToListAsync();
         }
 
-        // ✅ Получить расписание за период
         public async Task<IEnumerable<Schedule>> GetSchedulesByDateRangeAsync(DateTime start, DateTime end)
         {
             return await _context.Schedules
@@ -69,7 +68,6 @@ namespace UniTimeCRM.Infrastructure.Repositories
                 .ToListAsync();
         }
 
-        // ✅ Получить по Google Calendar Event ID
         public async Task<Schedule?> GetByGoogleEventIdAsync(string googleEventId)
         {
             return await _context.Schedules

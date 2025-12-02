@@ -17,7 +17,6 @@ namespace UniTime.Controllers
             _context = context;
         }
 
-        // ---------- 1. Средние оценки по курсам ----------
         [HttpGet("performance")]
         public async Task<IActionResult> GetPerformance()
         {
@@ -27,7 +26,6 @@ namespace UniTime.Controllers
                 .Select(g => new
                 {
                     courseName = g.Key != null ? g.Key.Name : "Unknown course",
-                    // без Math.Round – просто среднее
                     averageGrade = g.Average(x => x.Value)
                 })
                 .OrderByDescending(x => x.averageGrade)
@@ -37,7 +35,6 @@ namespace UniTime.Controllers
             return Ok(data);
         }
 
-        // ---------- 2. Тренд посещаемости ----------
         [HttpGet("attendance")]
         public async Task<IActionResult> GetAttendance()
         {
@@ -45,8 +42,7 @@ namespace UniTime.Controllers
                 .GroupBy(a => a.Date.Date)
                 .Select(g => new
                 {
-                    date = g.Key,  // DateTime, фронт сам красиво форматирует
-                    // проценты, но без Round – округлим на фронте
+                    date = g.Key,  
                     presentRate = g.Average(x => x.IsPresent ? 100.0 : 0.0)
                 })
                 .OrderBy(x => x.date)
@@ -55,7 +51,6 @@ namespace UniTime.Controllers
             return Ok(data);
         }
 
-        // ---------- 3. Нагрузка по курсам ----------
         [HttpGet("workload")]
         public async Task<IActionResult> GetWorkload()
         {
@@ -74,7 +69,6 @@ namespace UniTime.Controllers
             return Ok(data);
         }
 
-        // ---------- 4. Использование аудиторий ----------
         [HttpGet("rooms")]
         public async Task<IActionResult> GetRooms()
         {
@@ -88,7 +82,6 @@ namespace UniTime.Controllers
                 .Select(g => new
                 {
                     roomName = g.Key != null ? g.Key.Name : "Unknown room",
-                    // сразу проценты, но без Math.Round
                     utilizationPercent = (double)g.Count() * 100.0 / totalSessions
                 })
                 .OrderByDescending(x => x.utilizationPercent)

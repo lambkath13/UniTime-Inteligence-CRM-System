@@ -1,4 +1,3 @@
-// src/Pages/RoomsPage.jsx
 import { useEffect, useState } from "react";
 import { Plus, Building2 } from "lucide-react";
 import API from "../Api/Api";
@@ -21,7 +20,6 @@ export default function RoomsPage() {
     setLoading(true);
     setError("");
     try {
-      // проверь на бэке путь, при необходимости поправь
       const { data } = await API.get("/rooms");
       setRooms(data || []);
     } catch (e) {

@@ -1,4 +1,3 @@
-// src/Pages/Dashboard.jsx
 import { useState, useEffect } from "react";
 import { Users, BookOpen, User, Building } from "lucide-react";
 import {
@@ -22,7 +21,6 @@ export default function Dashboard({ onLogout, user, children }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // ====== основные цифры ======
   const [stats, setStats] = useState({
     students: 0,
     courses: 0,
@@ -38,7 +36,6 @@ export default function Dashboard({ onLogout, user, children }) {
     studentsPerRoom: 0,
   });
 
-  // ====== данные для schedule-блока ======
   const [upcomingLesson, setUpcomingLesson] = useState(null);
   const [scheduleHeatmap, setScheduleHeatmap] = useState([]);
 
@@ -46,13 +43,11 @@ export default function Dashboard({ onLogout, user, children }) {
   const isDashboardRoute =
     location.pathname === "/" || location.pathname === "/dashboard";
 
-  // --- загрузка базовой статистики ---
   useEffect(() => {
     if (!user || !isAdmin) return;
     loadStats();
   }, [user, isAdmin]);
 
-  // --- загрузка расписания для нижних блоков ---
   useEffect(() => {
     if (!user || !isAdmin) return;
     loadScheduleOverview();
@@ -113,7 +108,6 @@ export default function Dashboard({ onLogout, user, children }) {
             : 0,
       });
 
-      // данные для радара "Courses by department"
 const deptMap = {};
 coursesArr.forEach((c) => {
   const depName = c.departmentName || "No department";
@@ -131,7 +125,6 @@ coursesArr.forEach((c) => {
     }
   };
 
-  // ---- загрузка /schedule для будущего и heatmap ----
   const loadScheduleOverview = async () => {
     try {
       const res = await API.get("/schedule");
@@ -142,7 +135,6 @@ coursesArr.forEach((c) => {
         return;
       }
 
-      // --- находим ближайшее занятие от "сейчас" ---
       const now = new Date();
       let best = null;
 
@@ -172,7 +164,6 @@ coursesArr.forEach((c) => {
 
       setUpcomingLesson(best);
 
-      // --- heatmap за последние 4 недели ---
       const weeks = Array.from({ length: 4 }, (_, i) => ({
         label: `W${4 - i}`,
         counts: Array(7).fill(0),
@@ -198,9 +189,9 @@ coursesArr.forEach((c) => {
         );
         if (diffDays < 0 || diffDays >= 28) return;
 
-        const pastWeekIndex = Math.floor(diffDays / 7); // 0 = эта неделя
-        const arrIndex = 3 - pastWeekIndex; // W4 = самая старая, W1 = текущая
-        const dayOfWeek = (dayOnly.getDay() + 6) % 7; // Mon=0..Sun=6
+        const pastWeekIndex = Math.floor(diffDays / 7); 
+        const arrIndex = 3 - pastWeekIndex; 
+        const dayOfWeek = (dayOnly.getDay() + 6) % 7;
         weeks[arrIndex].counts[dayOfWeek] += 1;
       });
 
@@ -225,7 +216,6 @@ coursesArr.forEach((c) => {
   const formatValue = (value) =>
     loadingStats ? "…" : value.toString();
 
-  // процент загрузки преподавателей (цель ~20 студентов)
   const instructorLoadPct = ratios.studentsPerInstructor
     ? Math.max(
         0,
@@ -276,7 +266,6 @@ coursesArr.forEach((c) => {
       />
 
       <div className={styles.main}>
-        {/* Navbar */}
         <nav className={styles.navbar}>
           <div className={styles.leftSection}>
             <button
@@ -298,10 +287,8 @@ coursesArr.forEach((c) => {
           </div>
         </nav>
 
-        {/* КРАСИВЫЙ ДАШБОРД — только для Admin на / или /dashboard */}
         {isAdmin && isDashboardRoute && (
           <>
-            {/* Верхние карточки */}
             <div className={styles.statsGrid}>
               <StatCard
                 title="Students"
@@ -325,7 +312,6 @@ coursesArr.forEach((c) => {
               />
             </div>
 
-            {/* Радар + Today’s overview */}
             <div className={styles.dashboardRow}>
               <section className={styles.chartCard}>
                 <div className={styles.chartHeader}>
@@ -412,7 +398,6 @@ coursesArr.forEach((c) => {
                       : "Instructor load looks balanced. Great job keeping schedules healthy."}
                   </div>
 
-                  {/* Индикатор загрузки преподов */}
                   <div className={styles.utilBlock}>
                     <div className={styles.utilHeader}>
                       <span>Instructor workload</span>
@@ -471,7 +456,6 @@ coursesArr.forEach((c) => {
               </section>
             </div>
 
-            {/* Инсайты */}
             <div className={styles.insightsRow}>
               <div className={styles.insightCard}>
                 <h3>Capacity snapshot</h3>
@@ -512,9 +496,7 @@ coursesArr.forEach((c) => {
               </div>
             </div>
 
-            {/* НОВЫЙ НИЖНИЙ БЛОК: ближайшее занятие + heatmap */}
             <section className={styles.scheduleRow}>
-              {/* Upcoming schedule */}
               <div className={styles.upcomingCard}>
                 <div className={styles.upcomingHeader}>
                   <div>
@@ -565,7 +547,6 @@ coursesArr.forEach((c) => {
                 )}
               </div>
 
-              {/* Heatmap */}
               <div className={styles.heatmapCard}>
                 <div className={styles.heatmapHeader}>
                   <div>
@@ -631,7 +612,6 @@ coursesArr.forEach((c) => {
           </>
         )}
 
-        {/* Контент других страниц (analytics, courses и т.д.) */}
         <main className={styles.content}>{children}</main>
 
         <AgentWidget user={user} />

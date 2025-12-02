@@ -19,17 +19,14 @@ namespace UniTimeCRM.Infrastructure.DependencyInjection
             this IServiceCollection services,
             IConfiguration configuration)
         {
-            // --- DB Context ---
-           services.AddDbContext<AppDbContext>(options =>
-           {
-            var conn = configuration.GetConnectionString("DefaultConnection");
-            options.UseNpgsql(conn);
-          });
+            services.AddDbContext<AppDbContext>(options =>
+            {
+                var conn = configuration.GetConnectionString("DefaultConnection");
+                options.UseNpgsql(conn);
+            });
 
-            // --- Base Repositories ---
             services.AddScoped(typeof(IRepository<>), typeof(BaseRepository<>));
 
-            // --- Academic Repositories ---
             services.AddScoped<ICourseRepository, CourseRepository>();
             services.AddScoped<IInstructorRepository, InstructorRepository>();
             services.AddScoped<IStudentRepository, StudentRepository>();
@@ -44,7 +41,6 @@ namespace UniTimeCRM.Infrastructure.DependencyInjection
             services.AddScoped<IFaqRepository, FaqRepository>();
             services.AddScoped<IGroupRepository, GroupRepository>();
 
-            // --- Services (Application Layer) ---
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IInstructorService, InstructorService>();
@@ -62,19 +58,16 @@ namespace UniTimeCRM.Infrastructure.DependencyInjection
             services.AddScoped<GoogleCalendarService>();
             services.AddScoped<GoogleOAuthService>();
 
-
-            // --- Auth & Security ---
             services.AddScoped<IJwtService, JwtService>();
 
-            // --- Unit of Work (optional centralized transaction manager) ---
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-    var csvPath = "Data/grades.csv"; // путь до файла (от папки запуска)
-    var mlService = new MLRegressionService();
-    mlService.TrainFromCsv(csvPath);
-    services.AddSingleton(mlService);
+            var csvPath = "Data/grades.csv";
+            var mlService = new MLRegressionService();
+            mlService.TrainFromCsv(csvPath);
+            services.AddSingleton(mlService);
 
-    return services;        
-    }
+            return services;
+        }
     }
 }

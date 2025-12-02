@@ -79,16 +79,12 @@
   color: #6b7280;
 }
 
-/* GRID */
-
 .grid {
   margin-top: 16px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 18px;
 }
-
-/* CARD */
 
 @keyframes fadeInUp {
   from {
@@ -148,8 +144,6 @@
   transform: translateY(-4px) translateX(1px);
   box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
 }
-
-/* HEADER INSIDE CARD */
 
 .cardBadgeRow {
   display: flex;
@@ -222,8 +216,6 @@
   text-overflow: ellipsis;
 }
 
-/* META */
-
 .metaRow {
   display: flex;
   gap: 12px;
@@ -250,8 +242,6 @@
   font-weight: 500;
 }
 
-/* SECTIONS */
-
 .section {
   margin-top: 8px;
 }
@@ -267,8 +257,6 @@
   font-size: 13px;
   color: #6b7280;
 }
-
-/* INSTRUCTORS CHIPS */
 
 .chipList {
   list-style: none;
@@ -299,8 +287,6 @@
   color: #4b5563;
 }
 
-/* ROOMS */
-
 .roomList {
   list-style: none;
   padding: 0;
@@ -329,8 +315,6 @@
   font-size: 11px;
   color: #2563eb;
 }
-
-/* MODAL */
 
 .modalOverlay {
   position: fixed;
@@ -465,8 +449,6 @@
 .modalPrimary:hover {
   filter: brightness(1.05);
 }
-
-/* Адаптив */
 
 @media (max-width: 768px) {
   .page {

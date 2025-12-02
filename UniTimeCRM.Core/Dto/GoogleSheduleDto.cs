@@ -2,8 +2,8 @@ namespace UniTimeCRM.Core.Dto
 {
     public class GoogleScheduleDto
     {
-        public int Id { get; set; }                // локальный Schedule/запись
-        public string Title { get; set; } = string.Empty; // Course + Room
+        public int Id { get; set; }                
+        public string Title { get; set; } = string.Empty; 
         public string? Description { get; set; }
         public DateTime StartUtc { get; set; }
         public DateTime EndUtc { get; set; }

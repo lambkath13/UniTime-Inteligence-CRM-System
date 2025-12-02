@@ -22,7 +22,6 @@ builder.Services.AddCors(options =>
             .AllowCredentials());
 });
 
-// JWT Auth
 builder.Services
     .AddAuthentication(options =>
     {

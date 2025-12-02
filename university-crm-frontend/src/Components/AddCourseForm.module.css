@@ -43,7 +43,6 @@
   background: #4338ca;
 }
 
-/* 📱 Телефоны */
 @media (max-width: var(--mobile)) {
   .form {
     padding: 1rem;
@@ -53,21 +52,18 @@
   }
 }
 
-/* 💻 Планшеты */
 @media (min-width: 768px) and (max-width: 1023px) {
   .form {
     padding: 1.25rem;
   }
 }
 
-/* 🖥️ Ноутбуки */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .form {
     padding: 1.5rem;
   }
 }
 
-/* 🖥️ Большие экраны */
 @media (min-width: 1280px) {
   .form {
     max-width: 600px;

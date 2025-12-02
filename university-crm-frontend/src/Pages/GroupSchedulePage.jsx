@@ -22,7 +22,6 @@ export default function GroupSchedulePage({ user }) {
 
   const isAdmin = user?.role === "Admin";
 
-  // загрузка групп (one schedule per group)
   const loadGroups = useCallback(async () => {
     try {
       const res = await API.get("/groups");

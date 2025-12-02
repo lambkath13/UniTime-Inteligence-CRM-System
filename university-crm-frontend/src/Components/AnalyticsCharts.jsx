@@ -50,7 +50,6 @@ export default function AnalyticsCharts() {
       <h2 className={styles.title}>📊 University Analytics Dashboard</h2>
 
       <div className={styles.chartsGrid}>
-        {/* --- 1. Средний балл студентов --- */}
         <div className={styles.card}>
           <h3 className={styles.chartTitle}>Average Grades by Course</h3>
           <ResponsiveContainer width="100%" height={280}>
@@ -64,7 +63,6 @@ export default function AnalyticsCharts() {
           </ResponsiveContainer>
         </div>
 
-        {/* --- 2. Посещаемость студентов --- */}
         <div className={styles.card}>
           <h3 className={styles.chartTitle}>Attendance Rate</h3>
           <ResponsiveContainer width="100%" height={280}>
@@ -84,7 +82,6 @@ export default function AnalyticsCharts() {
           </ResponsiveContainer>
         </div>
 
-        {/* --- 3. Загрузка преподавателей --- */}
         <div className={styles.card}>
           <h3 className={styles.chartTitle}>Instructor Workload Distribution</h3>
           <ResponsiveContainer width="100%" height={280}>

@@ -51,20 +51,20 @@ namespace UniTime.Controllers
             return Ok(list);
         }
 
-[HttpPut("{studentId:int}/{courseId:int}")]
-public async Task<IActionResult> UpdateGrade(int studentId, int courseId, [FromBody] UpdateGradeDto body)
-{
-    var grade = await _context.Grades
-        .FirstOrDefaultAsync(g => g.UserId == studentId && g.CourseId == courseId);
+        [HttpPut("{studentId:int}/{courseId:int}")]
+        public async Task<IActionResult> UpdateGrade(int studentId, int courseId, [FromBody] UpdateGradeDto body)
+        {
+            var grade = await _context.Grades
+                .FirstOrDefaultAsync(g => g.UserId == studentId && g.CourseId == courseId);
 
-    if (grade == null)
-        return NotFound();
+            if (grade == null)
+                return NotFound();
 
-    grade.Value = body.Grade;
+            grade.Value = body.Grade;
 
-    await _context.SaveChangesAsync();
-    return Ok(grade);
-}
+            await _context.SaveChangesAsync();
+            return Ok(grade);
+        }
 
     }
 }

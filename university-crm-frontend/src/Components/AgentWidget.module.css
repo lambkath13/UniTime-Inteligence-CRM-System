@@ -41,7 +41,6 @@
 }
 
 
-/* --- Overlay --- */
 .overlay {
   position: fixed;
   inset: 0;
@@ -56,7 +55,6 @@
   opacity: 1;
 }
 
-/* --- Chat Window Animation --- */
 .chatWindow {
   position: fixed;
   right: 24px;
@@ -83,7 +81,6 @@
   transform: translateY(0) scale(1);
 }
 
-/* --- Header --- */
 .header {
   display: flex;
   justify-content: space-between;
@@ -96,7 +93,6 @@
   border-bottom: 1px solid #e9ecef;
 }
 
-/* --- Chat Body --- */
 .chatBody {
   flex: 1;
   padding: 12px;
@@ -118,7 +114,6 @@
   box-shadow: 0 2px 4px rgba(25,118,210,.03);
 }
 
-/* --- User & Bot Message Styling --- */
 .user {
   justify-content: flex-end;
 }
@@ -135,7 +130,6 @@
   border-bottom-left-radius: 5px;
 }
 
-/* --- Form (Input + Send) --- */
 .form {
   display: flex;
   border-top: 1px solid #e0e7ef;
@@ -164,7 +158,6 @@
   cursor: default;
 }
 
-/* --- Close Button --- */
 .closeBtn {
   background: transparent;
   border: none;

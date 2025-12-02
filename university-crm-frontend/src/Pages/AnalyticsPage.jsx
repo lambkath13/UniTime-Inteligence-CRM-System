@@ -83,7 +83,6 @@ export default function AnalyticsCharts() {
       <h2 className={styles.title}>📊 University Analytics Dashboard</h2>
 
       <div className={styles.chartsGrid}>
-        {/* --- 1. Средний балл по курсам --- */}
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <h3 className={styles.chartTitle}>Average Grades by Course</h3>
@@ -119,7 +118,6 @@ export default function AnalyticsCharts() {
 
         </div>
 
-        {/* --- 2. Посещаемость --- */}
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <h3 className={styles.chartTitle}>Attendance Trend</h3>
@@ -151,7 +149,6 @@ export default function AnalyticsCharts() {
 </ResponsiveContainer>
         </div>
 
-        {/* --- 3. Нагрузка преподавателей --- */}
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <h3 className={styles.chartTitle}>Instructor Workload</h3>
@@ -187,7 +184,6 @@ export default function AnalyticsCharts() {
 </ResponsiveContainer>
         </div>
 
-        {/* --- 4. Загруженность аудиторий --- */}
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <h3 className={styles.chartTitle}>Room Utilization</h3>

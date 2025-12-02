@@ -1,4 +1,3 @@
-// src/Pages/GradebookPage.jsx
 import { useEffect, useState } from "react";
 import API from "../Api/Api";
 import GradebookTable from "../Components/GradebookTable";
@@ -11,7 +10,6 @@ export default function GradebookPage({ user }) {
 
   const isStudent = user?.role === "Student";
 
-  // ===== Загрузка данных для STUDENT =====
   useEffect(() => {
     if (!isStudent || !user?.id) return;
 
@@ -37,9 +35,6 @@ export default function GradebookPage({ user }) {
     loadMyGrades();
   }, [isStudent, user]);
 
-  // ================== РЕНДЕР ==================
-
-  // ---- Вариант для STUDENT ----
   if (isStudent) {
     return (
       <div className={styles.page}>
@@ -98,11 +93,9 @@ export default function GradebookPage({ user }) {
     );
   }
 
-  // ---- Вариант для ADMIN / INSTRUCTOR ----
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        {/* courseId больше не нужен – фильтр внутри таблицы */}
         <GradebookTable user={user} />
       </div>
 

@@ -13,7 +13,6 @@ public class UsersController : ControllerBase
     private readonly AppDbContext _context;
     public UsersController(AppDbContext context) => _context = context;
 
-    // /api/users (Admin only)
     [HttpGet]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetUsers()
@@ -21,7 +20,6 @@ public class UsersController : ControllerBase
         return Ok(await _context.Users.Include(u => u.Group).ToListAsync());
     }
 
-    // /api/users/{id}
     [HttpGet("{id}")]
     [Authorize]
     public async Task<IActionResult> GetUser(int id)
@@ -30,7 +28,6 @@ public class UsersController : ControllerBase
         return user == null ? NotFound() : Ok(user);
     }
 
-    // /api/users/{id} (Admin only)
     [HttpPut("{id}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateUser(int id, [FromBody] User updated)
@@ -48,7 +45,6 @@ public class UsersController : ControllerBase
         return Ok(user);
     }
 
-    // /api/users/{id} (Admin only)
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteUser(int id)

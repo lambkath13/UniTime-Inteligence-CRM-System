@@ -63,20 +63,18 @@ namespace UniTimeCRM.Infrastructure.Services
             return schedules.ToList();
         }
 
-        // ---- DTO ----
-
         public async Task<Schedule> AddScheduleAsync(ScheduleDto dto)
         {
             var start = dto.Day.Date + dto.Start;
-            var end   = dto.Day.Date + dto.End;
+            var end = dto.Day.Date + dto.End;
 
             var entity = new Schedule
             {
-                StartTime    = start,
-                EndTime      = end,
-                RoomId       = dto.RoomId,
-                CourseId     = dto.CourseId,
-                GroupId      = dto.GroupId,
+                StartTime = start,
+                EndTime = end,
+                RoomId = dto.RoomId,
+                CourseId = dto.CourseId,
+                GroupId = dto.GroupId,
                 InstructorId = dto.InstructorId
             };
 
@@ -92,15 +90,15 @@ namespace UniTimeCRM.Infrastructure.Services
                 throw new InvalidOperationException("Schedule not found");
 
             var start = dto.Day.Date + dto.Start;
-            var end   = dto.Day.Date + dto.End;
+            var end = dto.Day.Date + dto.End;
 
-            entity.StartTime    = start;
-            entity.EndTime      = end;
-            entity.RoomId       = dto.RoomId;
-            entity.CourseId     = dto.CourseId;
-            entity.GroupId      = dto.GroupId;
+            entity.StartTime = start;
+            entity.EndTime = end;
+            entity.RoomId = dto.RoomId;
+            entity.CourseId = dto.CourseId;
+            entity.GroupId = dto.GroupId;
             entity.InstructorId = dto.InstructorId;
-            entity.UpdatedAt    = DateTime.UtcNow;
+            entity.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
             return entity;
@@ -117,8 +115,6 @@ namespace UniTimeCRM.Infrastructure.Services
                 await _scheduleRepository.SaveChangesAsync();
             }
         }
-
-        // ---- Conflicts ----
 
         public async Task<bool> HasRoomConflictAsync(int roomId, DateTime start, DateTime end, int? excludeScheduleId = null)
         {
@@ -141,8 +137,6 @@ namespace UniTimeCRM.Infrastructure.Services
                  (s.StartTime <= start && s.EndTime >= end)));
         }
 
-        // ---- Google ----
-
         private GoogleScheduleDto MapToGoogleDto(Schedule s)
         {
             return new GoogleScheduleDto
@@ -151,10 +145,10 @@ namespace UniTimeCRM.Infrastructure.Services
                 Title = $"{s.Course?.Name ?? "Class"} — {s.Room?.Name ?? "Room"}",
                 Description = s.Group != null ? $"Group: {s.Group.Name}" : null,
                 StartUtc = DateTime.SpecifyKind(s.StartTime, DateTimeKind.Utc),
-                EndUtc   = DateTime.SpecifyKind(s.EndTime, DateTimeKind.Utc),
-                RoomId   = s.RoomId,
+                EndUtc = DateTime.SpecifyKind(s.EndTime, DateTimeKind.Utc),
+                RoomId = s.RoomId,
                 CourseId = s.CourseId,
-                GroupId  = s.GroupId,
+                GroupId = s.GroupId,
                 GoogleCalendarEventId = s.GoogleCalendarEventId
             };
         }
@@ -200,14 +194,14 @@ namespace UniTimeCRM.Infrastructure.Services
         {
             return new ScheduleListItemDto
             {
-                Id        = s.Id,
+                Id = s.Id,
                 CourseName = s.Course?.Name ?? "",
-                RoomName   = s.Room?.Name ?? "",
-                GroupName  = s.Group?.Name,
-                StartTime  = s.StartTime,
-                EndTime    = s.EndTime,
-                Day        = s.StartTime.ToString("ddd"),
-                Type       = s.Type.ToString().ToLower()
+                RoomName = s.Room?.Name ?? "",
+                GroupName = s.Group?.Name,
+                StartTime = s.StartTime,
+                EndTime = s.EndTime,
+                Day = s.StartTime.ToString("ddd"),
+                Type = s.Type.ToString().ToLower()
             };
         }
     }

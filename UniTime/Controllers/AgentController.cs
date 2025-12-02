@@ -21,7 +21,7 @@ namespace UniTime.Controllers
         }
 
         [HttpPost("ask")]
-        [Authorize] // можешь убрать, если бот должен быть доступен без логина
+        [Authorize] 
         public async Task<IActionResult> Ask([FromBody] AskDto dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Question))

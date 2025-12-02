@@ -74,7 +74,6 @@
   text-decoration: underline;
 }
 
-/* 📱 Mobile */
 @media (max-width: 480px) {
   .card {
     padding: 1.25rem;

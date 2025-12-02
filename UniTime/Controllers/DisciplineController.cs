@@ -6,7 +6,7 @@ using UniTimeCRM.Core.Models;
 namespace UniTime.Controllers
 {
     [ApiController]
-    [Route("api/disciplines")] // исправлено на disciplines (было descipline)
+    [Route("api/disciplines")] 
     [Authorize]
     public class DisciplinesController : ControllerBase
     {

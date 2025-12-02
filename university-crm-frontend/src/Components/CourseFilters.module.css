@@ -103,7 +103,6 @@
   padding-left: 28px;
 }
 
-/* Адаптив под мобильные */
 @media (max-width: 900px) {
   .wrapper {
     padding: 12px 10px;

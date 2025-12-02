@@ -28,12 +28,10 @@ export default function Sidebar({ role, isOpen, setIsOpen }) {
 
   return (
     <>
-      {/* Мобильная кнопка открытия */}
       <button className={styles.toggle} onClick={() => setIsOpen(!isOpen)}>
         {isOpen ? <X size={22} /> : <Menu size={22} />}
       </button>
 
-      {/* Сайдбар */}
       <aside className={`${styles.sidebar} ${isOpen ? styles.open : styles.closed}`}>
         <div className={styles.header}>
           <h1 className={styles.logo}>🎓 UniTime</h1>
@@ -50,7 +48,7 @@ export default function Sidebar({ role, isOpen, setIsOpen }) {
                       className={({ isActive }) =>
                         `${styles.link} ${isActive ? styles.active : ""}`
                       }
-                      onClick={() => window.innerWidth < 1024 && setIsOpen(false)} // закрываем на мобилках
+                      onClick={() => window.innerWidth < 1024 && setIsOpen(false)} 
                     >
                       <span className={styles.icon}>{item.icon}</span>
                       <span className={styles.text}>{item.name}</span>

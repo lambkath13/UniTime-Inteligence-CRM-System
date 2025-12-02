@@ -6,7 +6,6 @@ import API from "../Api/Api";
 import styles from "./ScheduleCalendar.module.css";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 
-// Локализация
 const locales = { "en-US": enUS };
 const localizer = dateFnsLocalizer({
   format,
@@ -19,7 +18,6 @@ const localizer = dateFnsLocalizer({
 export default function ScheduleCalendar({ user }) {
   const [events, setEvents] = useState([]);
 
-  // === Загрузка данных из API ===
   const loadSchedule = async () => {
     try {
       const res = await API.get("/schedule");
@@ -41,7 +39,6 @@ export default function ScheduleCalendar({ user }) {
     loadSchedule();
   }, []);
 
-  // === Добавление занятия ===
   const handleSelectSlot = async ({ start, end }) => {
     if (user?.role !== "Admin" && user?.role !== "Instructor") return;
 
@@ -62,7 +59,6 @@ export default function ScheduleCalendar({ user }) {
     }
   };
 
-  // === Удаление занятия ===
   const handleSelectEvent = async (event) => {
     if (!window.confirm(`Delete class "${event.title}"?`)) return;
     try {

@@ -54,24 +54,23 @@
 }
 
 .excellent {
-  color: #15803d; /* green */
+  color: #15803d; 
   font-weight: 600;
 }
 
 .good {
-  color: #1d4ed8; /* blue */
+  color: #1d4ed8; 
 }
 
 .ok {
-  color: #ca8a04; /* yellow */
+  color: #ca8a04; 
 }
 
 .bad {
-  color: #b91c1c; /* red */
+  color: #b91c1c; 
   font-weight: 600;
 }
 
-/* Адаптив */
 @media (max-width: 768px) {
   .table th,
   .table td {
