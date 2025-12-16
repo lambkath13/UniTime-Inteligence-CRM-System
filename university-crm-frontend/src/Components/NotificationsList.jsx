@@ -12,8 +12,13 @@ export default function NotificationsList({ user }) {
 
   const loadNotifications = async () => {
     try {
-      const res = await API.get("/notifications");
-      setNotifications(res.data);
+      const res = await API.get("/notifications"); // новый GET: все
+      const items = res.data || [];
+      // доп. сортировка на фронте по дате, новые сверху
+      items.sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+      );
+      setNotifications(items);
     } catch (error) {
       console.error("Error loading notifications:", error);
       alert("Failed to load notifications.");
@@ -58,8 +63,11 @@ export default function NotificationsList({ user }) {
                 note.isRead ? styles.read : styles.unread
               }`}
             >
+              <div className={styles.statusDotWrapper}>
+                {!note.isRead && <span className={styles.statusDot} />}
+              </div>
+
               <div className={styles.content}>
-                <h4 className={styles.noteTitle}>{note.title}</h4>
                 <p className={styles.message}>{note.message}</p>
                 <p className={styles.date}>
                   {new Date(note.date).toLocaleString()}
@@ -73,7 +81,7 @@ export default function NotificationsList({ user }) {
                     className={styles.readBtn}
                   >
                     <CheckCircle size={18} />
-                    Mark as Read
+                    Mark as read
                   </button>
                 )}
                 {user?.role === "Admin" && (

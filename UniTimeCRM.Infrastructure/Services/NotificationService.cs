@@ -32,5 +32,17 @@ namespace UniTimeCRM.Infrastructure.Services
                 await _repo.SaveChangesAsync();
             }
         }
+
+        public async Task MarkAllAsReadAsync(int userId)
+        {
+            var unread = await _repo.GetUnreadByUserAsync(userId);
+            foreach (var n in unread)
+                n.IsRead = true;
+
+            await _repo.SaveChangesAsync();
+        }
+
+        public async Task<IEnumerable<Notification>> GetAllByUserAsync(int userId) =>
+            await _repo.GetAllByUserAsync(userId);
     }
 }

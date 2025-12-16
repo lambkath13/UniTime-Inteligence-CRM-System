@@ -1,44 +1,319 @@
-.form {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 16px;
-  max-width: 400px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 1.75rem 1.75rem 2rem;
+  background: radial-gradient(circle at top left, #eef2ff 0, #f9fafb 40%, #ffffff 100%);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #4f46e5;
-  margin-bottom: 12px;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.03em;
 }
 
-.input {
-  width: 100%;
-  margin-bottom: 10px;
-  padding: 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  outline: none;
-  transition: border 0.2s, box-shadow 0.2s;
+.subtitle {
+  font-size: 0.9rem;
+  color: #6b7280;
+  margin-top: 0.15rem;
 }
 
-.input:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 2px #e0e7ff;
-}
-
-.button {
-  background: #4f46e5;
-  color: white;
-  padding: 10px 14px;
-  border-radius: 6px;
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
   border: none;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: background 0.2s;
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+  transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.16s ease;
 }
 
-.button:hover {
-  background: #4338ca;
+.primaryButton:hover {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  box-shadow: 0 12px 28px rgba(67, 56, 202, 0.55);
+  transform: translateY(-1px);
+}
+
+
+.card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 1rem 1.1rem 1.1rem;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table th,
+.table td {
+  padding: 0.6rem 0.55rem;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.table th {
+  font-weight: 600;
+  color: #6b7280;
+  background-color: #f9fafb;
+}
+
+.table tr:hover td {
+  background: #f9fafb;
+}
+
+.mainCell {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.iconCircle {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background-color: #eef2ff;
+  color: #4f46e5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.roomName {
+  font-weight: 600;
+  color: #111827;
+}
+
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.badgeAvailable {
+  background: rgba(34, 197, 94, 0.12);
+  color: #16a34a;
+}
+
+.badgeBusy {
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+}
+
+
+.actions {
+  display: flex;
+  gap: 0.45rem;
+  justify-content: flex-end;
+}
+
+.linkButton,
+.dangerButton {
+  border: none;
+  background: transparent;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-weight: 500;
+  padding: 0;
+}
+
+.linkButton {
+  color: #4f46e5;
+}
+
+.linkButton:hover {
+  color: #4338ca;
+}
+
+.dangerButton {
+  color: #dc2626;
+}
+
+.dangerButton:hover {
+  color: #b91c1c;
+}
+
+
+.info {
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.error {
+  font-size: 0.9rem;
+  color: #b91c1c;
+}
+
+.empty {
+  margin-top: 0.75rem;
+  padding: 1.3rem 1.1rem;
+  border-radius: 16px;
+  background: rgba(248, 250, 252, 0.95);
+  border: 1px dashed rgba(148, 163, 184, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.emptyButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: none;
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+
+.modal {
+  width: 100%;
+  max-width: 480px;
+  background-color: #ffffff;
+  border-radius: 18px;
+  padding: 1.1rem 1.3rem 1.2rem;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.4);
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+
+.modalTitle {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.closeButton {
+  border: none;
+  background: transparent;
+  font-size: 1.1rem;
+  cursor: pointer;
+  color: #6b7280;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: #374151;
+}
+
+.fieldInline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: #374151;
+}
+
+.field input,
+.field select {
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.25);
+}
+
+.switchLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: #4b5563;
+}
+
+.switchLabel input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.secondaryButton {
+  border: 1px solid #d1d5db;
+  background-color: white;
+  color: #374151;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.secondaryButton:hover {
+  background-color: #f3f4f6;
+}
+
+
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .modal {
+    margin: 0 1rem;
+  }
 }

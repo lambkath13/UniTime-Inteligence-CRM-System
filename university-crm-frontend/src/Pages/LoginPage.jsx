@@ -4,7 +4,6 @@ import API from "../Api/Api";
 import styles from "./LoginPage.module.css";
 import GoogleAuth from "../Components/GoogleAuth"; 
 
-
 export default function LoginPage({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,6 +21,15 @@ export default function LoginPage({ onLogin }) {
 
   return (
     <div className={styles.container}>
+        <div className={styles.videoBackground}>
+        <video
+          src="/login-bg.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+        />
+      </div>
       <div className={styles.card}>
         <h2 className={styles.title}>Login to UniTime CRM</h2>
         <form onSubmit={handleSubmit} className={styles.form}>
